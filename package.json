@@ -1,0 +1,14 @@
+{
+  "name": "logos-bible",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ΛΟΓΟΣ: Full 66-book Bible reader (RU, UA, EN) with 3-layer Koine Greek & Septuagint comparison, Strong's lexicon, bookmarks, notes, and quizzes.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "setup": "python3 scripts/build-db.py",
+    "start": "node server.mjs"
+  }
+}

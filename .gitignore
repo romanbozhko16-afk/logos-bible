@@ -1,0 +1,9 @@
+# Local SQLite database and raw downloads (generated via `npm run setup`)
+data/bible.sqlite
+data/bible.sqlite-wal
+data/bible.sqlite-shm
+data/*.json
+
+node_modules/
+.DS_Store
+*.log
