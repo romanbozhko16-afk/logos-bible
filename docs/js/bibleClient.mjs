@@ -1,0 +1,318 @@
+import { BOOKS } from '../data/books.mjs';
+import { CURATED_CHAPTERS } from '../data/curated.mjs';
+import { extractGreekWords, transliterateGreek, GREEK_LEXICON } from '../data/greekLexicon.mjs';
+
+const CURATED_MAP = {
+  '43:1': CURATED_CHAPTERS.find(c => c.id === 'john-1'),
+  '46:13': CURATED_CHAPTERS.find(c => c.id === '1cor-13'),
+  '40:5': CURATED_CHAPTERS.find(c => c.id === 'matt-5')
+};
+
+const chapterCache = new Map();
+
+function cleanText(t) {
+  if (!t) return '';
+  return String(t)
+    .replace(/<S>.*?<\/S>/g, '')
+    .replace(/<sup>.*?<\/sup>/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchTransChapter(code, book, chapter) {
+  try {
+    const res = await fetch(`https://bolls.life/get-text/${code}/${book}/${chapter}/`);
+    if (!res.ok) return new Map();
+    const arr = await res.json();
+    const map = new Map();
+    for (const item of arr) {
+      map.set(Number(item.verse), cleanText(item.text));
+    }
+    return map;
+  } catch (e) {
+    return new Map();
+  }
+}
+
+export function getBooks() {
+  return BOOKS.map(b => ({
+    ...b,
+    curatedChapters: b.id === 43 ? [1] : b.id === 46 ? [13] : b.id === 40 ? [5] : []
+  }));
+}
+
+function buildDynamicQuiz(bookObj, chapterNum, enrichedVerses, chapterGreekTerms) {
+  const quiz = [];
+  const totalV = enrichedVerses.length;
+  if (!totalV) return quiz;
+
+  const usedTerms = chapterGreekTerms.slice(0, 2);
+  for (const term of usedTerms) {
+    const distractors = GREEK_LEXICON
+      .filter(x => x.strong !== term.strong)
+      .sort((a, b) => ((a.strong.charCodeAt(1) + chapterNum) % 7) - ((b.strong.charCodeAt(1) + chapterNum) % 7))
+      .slice(0, 3);
+
+    const allOpts = [term, ...distractors];
+    const seed = (bookObj.id * 31 + chapterNum * 17 + term.strong.charCodeAt(1)) % 4;
+    const rotated = [...allOpts.slice(seed), ...allOpts.slice(0, seed)];
+    const answerIdx = rotated.findIndex(x => x.strong === term.strong);
+
+    quiz.push({
+      verse: term.firstVerse || 1,
+      q: {
+        ru: `В ${term.firstVerse}-м стихе этой главы в греческом тексте звучит слово ${term.gr} (${term.tr}). Что оно означает в библейском контексте?`,
+        ua: `У ${term.firstVerse}-му вірші цього розділу в грецькому тексті звучить слово ${term.gr} (${term.tr}). Що воно означає в біблійному контексті?`,
+        en: `Verse ${term.firstVerse} of this chapter uses the Greek word ${term.gr} (${term.tr}). What does it mean in biblical context?`
+      },
+      options: {
+        ru: rotated.map(x => x.ru),
+        ua: rotated.map(x => x.ua),
+        en: rotated.map(x => x.en)
+      },
+      answer: answerIdx,
+      feedback: {
+        ru: `${term.gr} (Strong ${term.strong}): ${term.ru}`,
+        ua: `${term.gr} (Strong ${term.strong}): ${term.ua}`,
+        en: `${term.gr} (Strong ${term.strong}): ${term.en}`
+      }
+    });
+  }
+
+  const midIdx = Math.min(totalV - 1, Math.floor(totalV / 2));
+  const anchorVerse = enrichedVerses[midIdx] || enrichedVerses[0];
+  const otherBooks = BOOKS.filter(b => b.id !== bookObj.id && b.test === bookObj.test)
+    .sort((a, b) => ((a.id * 13 + chapterNum) % 19) - ((b.id * 13 + chapterNum) % 19))
+    .slice(0, 3);
+  const bookPool = [bookObj, ...otherBooks];
+  const rotB = (bookObj.id + chapterNum) % 4;
+  const bookOpts = [...bookPool.slice(rotB), ...bookPool.slice(0, rotB)];
+  const bookAns = bookOpts.findIndex(b => b.id === bookObj.id);
+
+  quiz.push({
+    verse: anchorVerse.v,
+    q: {
+      ru: `Какую главную тему и исторический контекст раскрывает книга «${bookObj.ru}», в которую входит эта глава?`,
+      ua: `Яку головну тему та історичний контекст розкриває книга «${bookObj.ua}», до якої належить цей розділ?`,
+      en: `What is the central theme and historical setting of the book of ${bookObj.en}, where this chapter belongs?`
+    },
+    options: {
+      ru: bookOpts.map(b => b.intro.ru),
+      ua: bookOpts.map(b => b.intro.ua),
+      en: bookOpts.map(b => b.intro.en)
+    },
+    answer: bookAns,
+    feedback: {
+      ru: `Книга «${bookObj.ru}»: ${bookObj.intro.ru}`,
+      ua: `Книга «${bookObj.ua}»: ${bookObj.intro.ua}`,
+      en: `${bookObj.en}: ${bookObj.intro.en}`
+    }
+  });
+
+  return quiz;
+}
+
+function buildDynamicSummary(bookObj, chapterNum, enrichedVerses, chapterGreekTerms) {
+  const firstV = enrichedVerses[0];
+  const lastV = enrichedVerses[enrichedVerses.length - 1];
+  const topTerm = chapterGreekTerms[0];
+  const isOT = bookObj.test === 'ot';
+
+  return {
+    ru: {
+      heading: `Разбор главы: ${bookObj.ru} ${chapterNum}`,
+      lead: `Вы прочитали главу ${chapterNum} книги «${bookObj.ru}» (${enrichedVerses.length} стихов). ${bookObj.intro.ru}`,
+      points: [
+        { title: 'С чего начинается глава (стих 1)', text: firstV ? `«${firstV.ru_lit || firstV.ru}»` : '' },
+        { title: `Чем завершается отрывок (стих ${lastV ? lastV.v : 1})`, text: lastV ? `«${lastV.ru_lit || lastV.ru}»` : '' },
+        {
+          title: isOT ? 'Греческий текст Ветхого Завета (Септуагинта)' : 'Оригинал Нового Завета (Койне)',
+          text: isOT
+            ? 'Под каждым стихом показан греческий перевод Септуагинты (LXX), а сразу под ним прямой перевод на русский.'
+            : 'Под каждым стихом идёт подлинный древнегреческий текст Нового Завета (SBLGNT), а сразу под ним прямой перевод с оригинала на русский.'
+        }
+      ],
+      greekTerm: topTerm ? `${topTerm.gr} · ${topTerm.strong}` : 'Κοινή · SBLGNT / LXX',
+      greekNote: topTerm ? topTerm.ru : 'Нажми на любой стих выше, чтобы сравнить классический перевод, греческий текст и прямой перевод с оригинала.'
+    },
+    ua: {
+      heading: `Розбір розділу: ${bookObj.ua} ${chapterNum}`,
+      lead: `Ви прочитали розділ ${chapterNum} книги «${bookObj.ua}» (${enrichedVerses.length} віршів). ${bookObj.intro.ua}`,
+      points: [
+        { title: 'Із чого починається розділ (вірш 1)', text: firstV ? `«${firstV.ua_lit || firstV.ua}»` : '' },
+        { title: `Чим завершується уривок (вірш ${lastV ? lastV.v : 1})`, text: lastV ? `«${lastV.ua_lit || lastV.ua}»` : '' },
+        {
+          title: isOT ? 'Грецький текст Старого Заповіту (Септуагінта)' : 'Оригінал Нового Заповіту (Койне)',
+          text: isOT
+            ? 'Під кожним віршем показано грецький текст Септуагінти (LXX), а одразу під ним прямий український переклад із грецької (УБТ Р. Турконяка).'
+            : 'Під кожним віршем подано давньогрецький оригінал Нового Заповіту (SBLGNT), а одразу під ним прямий український переклад.'
+        }
+      ],
+      greekTerm: topTerm ? `${topTerm.gr} · ${topTerm.strong}` : 'Κοινή · SBLGNT / LXX',
+      greekNote: topTerm ? topTerm.ua : 'Натисни на будь-який вірш вище, щоб порівняти переклад Огієнка, грецький текст і прямий переклад з оригіналу.'
+    },
+    en: {
+      heading: `Chapter Overview: ${bookObj.en} ${chapterNum}`,
+      lead: `You just read ${bookObj.en} chapter ${chapterNum} (${enrichedVerses.length} verses). ${bookObj.intro.en}`,
+      points: [
+        { title: 'How the chapter opens (verse 1)', text: firstV ? `"${firstV.en}"` : '' },
+        { title: `Where the chapter lands (verse ${lastV ? lastV.v : 1})`, text: lastV ? `"${lastV.en}"` : '' },
+        {
+          title: isOT ? 'Greek Old Testament (Septuagint LXX)' : 'Koine Greek New Testament (SBLGNT)',
+          text: isOT
+            ? 'Under each verse you see the Greek Septuagint (LXX), followed directly by a literal English rendering.'
+            : 'Under each verse you see the original Koine Greek (SBLGNT), followed immediately by a literal English rendering.'
+        }
+      ],
+      greekTerm: topTerm ? `${topTerm.gr} · ${topTerm.strong}` : 'Koine · SBLGNT / LXX',
+      greekNote: topTerm ? topTerm.en : 'Tap any verse above to compare the standard translation, Greek text, and literal translation side by side.'
+    }
+  };
+}
+
+export async function getChapter(bookId, chapterNum) {
+  const bookObj = BOOKS.find(b => b.id === bookId);
+  if (!bookObj) return null;
+
+  const maxCh = bookObj.chapters;
+  const safeCh = Math.max(1, Math.min(maxCh, chapterNum));
+  const cacheKey = `${bookId}:${safeCh}`;
+  if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
+
+  const isOT = bookObj.test === 'ot';
+  const greekCode = isOT ? 'LXX' : 'SBLGNT';
+
+  const [synodMap, btiMap, ubioMap, uttMap, bsbMap, yltMap, grMap] = await Promise.all([
+    fetchTransChapter('SYNOD', bookId, safeCh),
+    fetchTransChapter('BTI', bookId, safeCh),
+    fetchTransChapter('UBIO', bookId, safeCh),
+    fetchTransChapter('UTT', bookId, safeCh),
+    fetchTransChapter('BSB', bookId, safeCh),
+    fetchTransChapter('YLT', bookId, safeCh),
+    fetchTransChapter(greekCode, bookId, safeCh)
+  ]);
+
+  const verseNums = Array.from(
+    new Set([...synodMap.keys(), ...ubioMap.keys(), ...bsbMap.keys()])
+  ).sort((a, b) => a - b);
+
+  if (!verseNums.length) return null;
+
+  const curated = CURATED_MAP[cacheKey] || null;
+  const curatedVerseMap = new Map();
+  if (curated) {
+    for (const cv of curated.verses) curatedVerseMap.set(cv.v, cv);
+  }
+
+  const chapterGreekTerms = [];
+  const seenStrong = new Set();
+
+  const verses = verseNums.map(vNum => {
+    const cv = curatedVerseMap.get(vNum);
+    const gr = (cv && cv.gr) ? cv.gr : (grMap.get(vNum) || '');
+    const words = (cv && cv.words && cv.words.length) ? cv.words : extractGreekWords(gr, 4);
+
+    for (const w of words) {
+      if (w.strong && !seenStrong.has(w.strong)) {
+        seenStrong.add(w.strong);
+        chapterGreekTerms.push({ ...w, firstVerse: vNum });
+      }
+    }
+
+    const ru = synodMap.get(vNum) || (cv && cv.ru) || '';
+    const ru_lit = btiMap.get(vNum) || ru;
+    const ua = ubioMap.get(vNum) || (cv && cv.ua) || '';
+    const ua_lit = uttMap.get(vNum) || ua;
+    const en = bsbMap.get(vNum) || (cv && cv.en) || '';
+    const en_lit = yltMap.get(vNum) || en;
+
+    const translit = (cv && cv.translit) ? cv.translit : {
+      ru: transliterateGreek(gr, 'ru'),
+      ua: transliterateGreek(gr, 'ua'),
+      en: transliterateGreek(gr, 'en')
+    };
+
+    const topW = words[0];
+    const plain = (cv && cv.plain) ? cv.plain : {
+      ru: topW
+        ? `В прямом переводе с оригинала этот стих звучит так: «${ru_lit}». Ключевое греческое слово здесь: ${topW.gr} (${topW.tr}). ${topW.ru}`
+        : `В прямом современном переводе с оригинала смысл стиха раскрывается так: «${ru_lit}». Сравни оттенки слов с классическим Синодальным переводом выше.`,
+      ua: topW
+        ? `У прямому перекладі з грецької цей вірш звучить так: «${ua_lit}». Ключове грецьке слово тут: ${topW.gr} (${topW.tr}). ${topW.ua}`
+        : `У прямому перекладі з грецької цей вірш звучить так: «${ua_lit}». Порівняй відтінки значень із перекладом Огієнка вище.`,
+      en: topW
+        ? `Rendered literally from the original text: "${en_lit}" Key Greek term here is ${topW.gr} (${topW.tr}): ${topW.en}`
+        : `Rendered literally from the original text: "${en_lit}" Compare the word order and phrasing with the standard translation above.`
+    };
+
+    const context = (cv && cv.context) ? cv.context : {
+      ru: `${bookObj.ru}, глава ${safeCh}. ${bookObj.intro.ru}`,
+      ua: `${bookObj.ua}, розділ ${safeCh}. ${bookObj.intro.ua}`,
+      en: `${bookObj.en}, chapter ${safeCh}. ${bookObj.intro.en}`
+    };
+
+    return { v: vNum, ru, ru_lit, ua, ua_lit, en, en_lit, gr, translit, words, plain, context, isCurated: Boolean(cv) };
+  });
+
+  const cleanSubtitle = (s) => String(s || '').replace(/\s*\((стихи|вірші|vv\.)[^)]*\)/gi, '');
+  const summary = curated ? curated.summary : buildDynamicSummary(bookObj, safeCh, verses, chapterGreekTerms);
+  const quiz = curated ? curated.quiz : buildDynamicQuiz(bookObj, safeCh, verses, chapterGreekTerms);
+
+  const payload = {
+    book: bookId,
+    chapter: safeCh,
+    maxChapters: maxCh,
+    testament: bookObj.test,
+    isCurated: Boolean(curated),
+    greekSource: isOT ? 'LXX (Септуагинта)' : 'SBLGNT (Койне)',
+    greekSourceEn: isOT ? 'LXX Septuagint' : 'SBLGNT Koine',
+    refShort: { ru: `${bookObj.ru} ${safeCh}`, ua: `${bookObj.ua} ${safeCh}`, en: `${bookObj.en} ${safeCh}` },
+    eyebrow: {
+      ru: isOT ? 'Ветхий Завет · Греческий (Септуагинта LXX)' : 'Новый Завет · Греческий оригинал (Койне)',
+      ua: isOT ? 'Старий Заповіт · Грецький текст (Септуагінта LXX)' : 'Новий Заповіт · Грецький оригінал (Койне)',
+      en: isOT ? 'Old Testament · Greek Septuagint (LXX)' : 'New Testament · Koine Greek Original (SBLGNT)'
+    },
+    title: { ru: `${bookObj.ru}, глава ${safeCh}`, ua: `${bookObj.ua}, розділ ${safeCh}`, en: `${bookObj.en}, Chapter ${safeCh}` },
+    subtitle: curated ? {
+      ru: cleanSubtitle(curated.subtitle.ru),
+      ua: cleanSubtitle(curated.subtitle.ua),
+      en: cleanSubtitle(curated.subtitle.en)
+    } : {
+      ru: `${verses.length} стихов · Полный текст с греческим и прямым переводом`,
+      ua: `${verses.length} віршів · Повний текст із грецькою та прямим перекладом`,
+      en: `${verses.length} verses · Full text with Greek and direct translation`
+    },
+    readMinutes: Math.max(2, Math.round(verses.length / 6)),
+    intro: curated ? curated.intro : bookObj.intro,
+    verses,
+    summary,
+    quiz
+  };
+
+  chapterCache.set(cacheKey, payload);
+  return payload;
+}
+
+export async function searchBible(query, lang = 'ru') {
+  const code = lang === 'ua' ? 'UBIO' : lang === 'en' ? 'BSB' : 'SYNOD';
+  try {
+    const res = await fetch(`https://bolls.life/v2/find/${code}?search=${encodeURIComponent(query)}&limit=35`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data.results || []);
+    return list.filter(r => r.book >= 1 && r.book <= 66).slice(0, 35).map(r => {
+      const b = BOOKS.find(x => x.id === r.book);
+      return {
+        book: r.book,
+        chapter: r.chapter,
+        verse: r.verse,
+        bookName: b ? b[lang] : String(r.book),
+        text: cleanText(r.text),
+        greek: ''
+      };
+    });
+  } catch (e) {
+    return [];
+  }
+}
