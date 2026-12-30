@@ -746,7 +746,7 @@ async function fetchBooks() {
 }
 
 async function loadChapter(book, chapter, verseNum = 1, keepView = false) {
-  const data = await getChapter(book, chapter);
+  const data = await getChapter(book, chapter, state.lang);
   if (!data) return;
   currentData = data;
   state.book = currentData.book;
@@ -1588,7 +1588,7 @@ function initEvents() {
       state.lang = btn.dataset.lang;
       saveState();
       applyThemeAndLangUI();
-      if (state.view === 'read') renderReader();
+      if (state.view === 'read') loadChapter(state.book, state.chapter, state.selectedVerse, true);
       if (state.view === 'library') renderLibrary();
       if (state.view === 'journal') renderJournal();
     });

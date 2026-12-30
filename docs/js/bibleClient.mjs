@@ -171,39 +171,42 @@ function buildDynamicSummary(bookObj, chapterNum, enrichedVerses, chapterGreekTe
   };
 }
 
-export async function getChapter(bookId, chapterNum) {
+export async function getChapter(bookId, chapterNum, lang = 'ru') {
   const bookObj = BOOKS.find(b => b.id === bookId);
   if (!bookObj) return null;
 
   const maxCh = bookObj.chapters;
   const safeCh = Math.max(1, Math.min(maxCh, chapterNum));
-  const cacheKey = `${bookId}:${safeCh}`;
+  const baseKey = `${bookId}:${safeCh}`;
+  const cacheKey = `${baseKey}:${lang}`;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
 
   const isOT = bookObj.test === 'ot';
   const greekCode = isOT ? 'LXX' : 'SBLGNT';
+  const pairCodes = lang === 'ua'
+    ? ['UBIO', 'UTT']
+    : lang === 'en'
+      ? ['BSB', 'YLT']
+      : ['SYNOD', 'BTI'];
 
-  const [synodMap, btiMap, ubioMap, uttMap, bsbMap, yltMap, grMap] = await Promise.all([
-    fetchTransChapter('SYNOD', bookId, safeCh),
-    fetchTransChapter('BTI', bookId, safeCh),
-    fetchTransChapter('UBIO', bookId, safeCh),
-    fetchTransChapter('UTT', bookId, safeCh),
-    fetchTransChapter('BSB', bookId, safeCh),
-    fetchTransChapter('YLT', bookId, safeCh),
+  // Fetch only 3 lightweight endpoints (primary + direct + Greek) to avoid API rate limits
+  const [primMap, litMap, grMap] = await Promise.all([
+    fetchTransChapter(pairCodes[0], bookId, safeCh),
+    fetchTransChapter(pairCodes[1], bookId, safeCh),
     fetchTransChapter(greekCode, bookId, safeCh)
   ]);
 
-  const verseNums = Array.from(
-    new Set([...synodMap.keys(), ...ubioMap.keys(), ...bsbMap.keys()])
-  ).sort((a, b) => a - b);
-
-  if (!verseNums.length) return null;
-
-  const curated = CURATED_MAP[cacheKey] || null;
+  const curated = CURATED_MAP[baseKey] || null;
   const curatedVerseMap = new Map();
   if (curated) {
     for (const cv of curated.verses) curatedVerseMap.set(cv.v, cv);
   }
+
+  const verseNums = Array.from(
+    new Set([...primMap.keys(), ...litMap.keys(), ...curatedVerseMap.keys()])
+  ).sort((a, b) => a - b);
+
+  if (!verseNums.length) return null;
 
   const chapterGreekTerms = [];
   const seenStrong = new Set();
@@ -220,12 +223,15 @@ export async function getChapter(bookId, chapterNum) {
       }
     }
 
-    const ru = synodMap.get(vNum) || (cv && cv.ru) || '';
-    const ru_lit = btiMap.get(vNum) || ru;
-    const ua = ubioMap.get(vNum) || (cv && cv.ua) || '';
-    const ua_lit = uttMap.get(vNum) || ua;
-    const en = bsbMap.get(vNum) || (cv && cv.en) || '';
-    const en_lit = yltMap.get(vNum) || en;
+    const primTxt = primMap.get(vNum) || (cv && cv[lang]) || '';
+    const litTxt = litMap.get(vNum) || primTxt;
+
+    const ru = lang === 'ru' ? primTxt : ((cv && cv.ru) || primTxt);
+    const ru_lit = lang === 'ru' ? litTxt : ru;
+    const ua = lang === 'ua' ? primTxt : ((cv && cv.ua) || primTxt);
+    const ua_lit = lang === 'ua' ? litTxt : ua;
+    const en = lang === 'en' ? primTxt : ((cv && cv.en) || primTxt);
+    const en_lit = lang === 'en' ? litTxt : en;
 
     const translit = (cv && cv.translit) ? cv.translit : {
       ru: transliterateGreek(gr, 'ru'),
