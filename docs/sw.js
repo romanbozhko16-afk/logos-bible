@@ -2,8 +2,8 @@
 // Network-first for app shell so updates propagate immediately, with offline fallback.
 // Stale-while-revalidate / cache-first for visited bolls.life Scripture chapters.
 
-const SHELL_CACHE = 'logos-shell-v3';
-const API_CACHE = 'logos-scripture-v2';
+const SHELL_CACHE = 'logos-shell-v4';
+const API_CACHE = 'logos-scripture-v3';
 
 const APP_SHELL = [
   './',
@@ -68,7 +68,7 @@ self.addEventListener('fetch', (event) => {
   // Network-first for same-origin app shell so deployments arrive immediately
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
