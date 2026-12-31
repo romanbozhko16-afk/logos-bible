@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ΛΟΓΟΣ · Библия</title>
+  <meta name="description" content="Библия с греческим оригиналом (Койне / Септуагинта), прямым переводом, объяснением глав и квизами на RU, UA и EN." />
+  <meta name="theme-color" content="#F9F6F0" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ΛΟΓΟΣ" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     #app-root[data-theme="parchment"] {
@@ -109,6 +117,22 @@
     .verse-item.hl-rose .v-main { background: var(--hl-rose); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 2px; border-radius: 2px; }
     .verse-item.hl-sky  .v-main { background: var(--hl-sky);  box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 2px; border-radius: 2px; }
 
+    /* Interactive Greek words */
+    .gr-word {
+      cursor: pointer;
+      border-radius: 2px;
+      padding: 0 1px;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .gr-word.gr-rich {
+      text-decoration: underline dotted var(--line-strong);
+      text-underline-offset: 3px;
+    }
+    .gr-word:hover, .gr-word.gr-active {
+      background-color: var(--bg-active);
+      color: var(--accent);
+    }
+
     /* Unified responsive slide-over drawer (right on desktop, bottom sheet on mobile) */
     .drawer-backdrop {
       opacity: 0;
@@ -181,11 +205,30 @@
 
         <span class="hidden md:inline-block h-3.5 w-px" style="background: var(--line-strong);"></span>
 
-        <!-- Inline Greek Original Toggle (quiet pill-less text toggle) -->
-        <button id="toggle-parallel-btn" class="text-xs font-greek tracking-wide transition-colors flex items-center gap-1" title="Греческий оригинал под стихами">
-          <span>ΕΛΛ</span>
-          <span id="parallel-dot" class="w-1.5 h-1.5 rounded-full inline-block"></span>
-        </button>
+        <!-- Inline Greek Original 3-Mode Selector (tap / all / off) -->
+        <div class="relative">
+          <button id="toggle-parallel-btn" class="text-xs font-greek tracking-wide transition-colors flex items-center gap-1" title="Режим греческого оригинала">
+            <span>ΕΛΛ</span>
+            <span id="parallel-dot" class="w-1.5 h-1.5 rounded-full inline-block"></span>
+          </button>
+          <div id="greek-mode-popover" class="hidden absolute right-0 mt-3 w-56 p-3 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
+            <div class="text-[11px] uppercase tracking-[0.12em] mb-2" style="color: var(--ink-muted);" data-i18n="greekModeLabel">Греческий оригинал</div>
+            <div class="space-y-1">
+              <button data-greek-mode="tap" class="gmode-opt w-full text-left px-2.5 py-2 rounded transition-colors">
+                <div class="text-xs font-medium" style="color: var(--ink-primary);" data-i18n="greekModeTap">По нажатию на стих</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--ink-muted);" data-i18n="greekModeTapDesc">Чистое чтение, оригинал под выбранным</div>
+              </button>
+              <button data-greek-mode="all" class="gmode-opt w-full text-left px-2.5 py-2 rounded transition-colors">
+                <div class="text-xs font-medium" style="color: var(--ink-primary);" data-i18n="greekModeAll">Под каждым стихом</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--ink-muted);" data-i18n="greekModeAllDesc">Все 3 слоя сразу по всей главе</div>
+              </button>
+              <button data-greek-mode="off" class="gmode-opt w-full text-left px-2.5 py-2 rounded transition-colors">
+                <div class="text-xs font-medium" style="color: var(--ink-primary);" data-i18n="greekModeOff">Скрыть</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--ink-muted);" data-i18n="greekModeOffDesc">Только классический перевод</div>
+              </button>
+            </div>
+          </div>
+        </div>
 
         <!-- Clean Frameless Language Selector -->
         <div class="flex items-center gap-1.5 text-xs" role="group" aria-label="Language">
@@ -212,6 +255,13 @@
               <button id="font-dec-btn" class="py-1.5 rounded line-all text-sm font-scripture">A-</button>
               <button id="font-reset-btn" class="py-1.5 rounded line-all text-xs">100%</button>
               <button id="font-inc-btn" class="py-1.5 rounded line-all text-base font-scripture">A+</button>
+            </div>
+            <div class="mt-4 pt-3 line-t">
+              <button id="pwa-install-btn" class="w-full text-left text-xs flex items-center justify-between hover:opacity-75 transition-opacity" style="color: var(--accent);">
+                <span data-i18n="installApp">Установить как приложение</span>
+                <span>↓</span>
+              </button>
+              <p id="pwa-ios-hint" class="hidden text-[11px] mt-1.5 mb-0 leading-snug" style="color: var(--ink-muted);" data-i18n="installIosHint">На iPhone: нажми «Поделиться» в Safari и выбери «На экран «Домой»».</p>
             </div>
           </div>
         </div>
@@ -307,6 +357,16 @@
         </div>
       </div>
 
+      <div id="resume-reading-bar" class="hidden mb-6 pb-4 line-b flex items-center justify-between gap-3">
+        <div class="text-xs" style="color: var(--ink-muted);">
+          <span data-i18n="resumeLabel">Вы остановились на:</span>
+          <span id="resume-reading-ref" class="font-medium ml-1" style="color: var(--ink-primary);"></span>
+        </div>
+        <button id="resume-reading-btn" class="text-xs font-medium hover:opacity-75 transition-opacity shrink-0" style="color: var(--accent);">
+          <span data-i18n="resumeBtn">Продолжить</span> →
+        </button>
+      </div>
+
       <div id="search-results-panel" class="hidden mb-8 divide-y" style="border-color: var(--line);"></div>
 
       <div id="library-main-browser">
@@ -325,16 +385,26 @@
 
     <!-- VIEW 3: JOURNAL -->
     <section id="view-journal" class="hidden fade-in">
-      <div class="mb-7 pb-5 line-b flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <div class="text-[11px] uppercase tracking-[0.16em] mb-1.5" style="color: var(--accent);" data-i18n="journalEyebrow">Личный дневник</div>
-          <h1 class="font-scripture text-3xl font-normal m-0" style="color: var(--ink-primary);" data-i18n="journalTitle">Закладки и заметки</h1>
+      <div class="mb-7 pb-5 line-b">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.16em] mb-1.5" style="color: var(--accent);" data-i18n="journalEyebrow">Личный дневник</div>
+            <h1 class="font-scripture text-3xl font-normal m-0" style="color: var(--ink-primary);" data-i18n="journalTitle">Закладки и заметки</h1>
+          </div>
+          <div class="flex items-center gap-4 text-xs" id="journal-filters">
+            <button data-jfilter="all" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterAll">Всё</button>
+            <button data-jfilter="bookmarks" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterBookmarks">Закладки</button>
+            <button data-jfilter="highlights" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterHighlights">Выделения</button>
+            <button data-jfilter="notes" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterNotes">Заметки</button>
+          </div>
         </div>
-        <div class="flex items-center gap-4 text-xs" id="journal-filters">
-          <button data-jfilter="all" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterAll">Всё</button>
-          <button data-jfilter="bookmarks" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterBookmarks">Закладки</button>
-          <button data-jfilter="highlights" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterHighlights">Выделения</button>
-          <button data-jfilter="notes" class="jfilter-btn pb-0.5 transition-colors" data-i18n="filterNotes">Заметки</button>
+        <div class="mt-4 pt-3 line-t flex items-center justify-between gap-3 text-xs">
+          <span style="color: var(--ink-muted);" data-i18n="backupHint">Резервная копия заметок и закладок</span>
+          <div class="flex items-center gap-4 shrink-0">
+            <button id="export-backup-btn" class="hover:opacity-75 transition-opacity" style="color: var(--accent);" data-i18n="exportBackup">Экспорт JSON</button>
+            <button id="import-backup-btn" class="hover:opacity-75 transition-opacity" style="color: var(--ink-secondary);" data-i18n="importBackup">Импорт</button>
+            <input id="import-backup-file" type="file" accept="application/json,.json" class="hidden" />
+          </div>
         </div>
       </div>
       <div id="journal-list" class="divide-y" style="border-color: var(--line);"></div>
@@ -373,7 +443,7 @@
 </div>
 
 <script type="module">
-import { getBooks, getChapter, searchBible } from './js/bibleClient.mjs';
+import { getBooks, getChapter, searchBible, lookupGreekWord, isRichGreekWord, getBookName } from './js/bibleClient.mjs';
 const UI = {
   ru: {
     navRead: 'Чтение',
@@ -384,8 +454,32 @@ const UI = {
     themeIvory: 'Белая',
     themeVespers: 'Ночь',
     fontSizeLabel: 'Шрифт',
+    greekModeLabel: 'Греческий оригинал',
+    greekModeTap: 'По нажатию на стих',
+    greekModeTapDesc: 'Чистое чтение, оригинал под выбранным',
+    greekModeAll: 'Под каждым стихом',
+    greekModeAllDesc: 'Все 3 слоя сразу по всей главе',
+    greekModeOff: 'Скрыть',
+    greekModeOffDesc: 'Только классический перевод',
+    installApp: 'Установить как приложение',
+    installIosHint: 'На iPhone: нажми «Поделиться» в Safari и выбери «На экран «Домой»».',
+    installDone: 'Приложение готово к установке',
+    resumeLabel: 'Вы остановились на:',
+    resumeBtn: 'Продолжить',
+    backupHint: 'Резервная копия заметок и закладок',
+    exportBackup: 'Экспорт JSON',
+    importBackup: 'Импорт',
+    backupExported: 'Резервная копия сохранена',
+    backupImported: 'Заметки и закладки восстановлены',
+    backupError: 'Не удалось прочитать файл резервной копии',
     beforeReading: 'Контекст перед чтением (15 сек)',
-    tapHint: 'Нажми на любой стих для разбора греческого оригинала, объяснения и заметок.',
+    tapHint: 'Нажми на любой стих, чтобы раскрыть греческий оригинал, или тапни по греческому слову.',
+    studyVerseLink: 'Разобрать стих · Смысл · Заметка',
+    tapWordHint: 'Нажми на любое греческое слово для перевода и произношения',
+    alsoInBible: 'Где ещё встречается это слово',
+    simplerBtn: 'Объяснить этот стих ещё проще',
+    simplerHide: 'Свернуть пошаговый разбор',
+    classicVsDirect: 'Сравнение классического и прямого перевода',
     chapterMastered: 'Осмыслено',
     afterReadingLabel: 'После прочтения · Смысл главы',
     greekSpotlightLabel: 'Из греческого оригинала',
@@ -412,7 +506,7 @@ const UI = {
     pronunciationLabel: 'Чтение',
     keyGreekWords: 'Ключевые греческие слова',
     plainMeaning: 'Простыми словами',
-    historicalContext: 'Контекст книги',
+    historicalContext: 'Контекст главы',
     personalNote: 'Личная заметка',
     notePlaceholder: 'Запиши мысль, которая зацепила...',
     noteSaved: 'Сохранено',
@@ -438,8 +532,9 @@ const UI = {
     quizScoreLabel: 'Точных ответов',
     quizRetry: 'Ещё раз',
     quizNextChapter: 'Следующая глава',
-    parallelToastOn: 'Греческий оригинал и перевод под стихами включены',
-    parallelToastOff: 'Режим чистого чтения'
+    modeToastTap: 'Греческий оригинал: по нажатию на стих',
+    modeToastAll: 'Греческий оригинал: под каждым стихом',
+    modeToastOff: 'Режим чистого чтения'
   },
   ua: {
     navRead: 'Читання',
@@ -450,8 +545,32 @@ const UI = {
     themeIvory: 'Біла',
     themeVespers: 'Ніч',
     fontSizeLabel: 'Шрифт',
+    greekModeLabel: 'Грецький оригінал',
+    greekModeTap: 'По натисканню на вірш',
+    greekModeTapDesc: 'Чисте читання, оригінал під обраним',
+    greekModeAll: 'Під кожним віршем',
+    greekModeAllDesc: 'Усі 3 шари одразу по всьому розділу',
+    greekModeOff: 'Сховати',
+    greekModeOffDesc: 'Лише класичний переклад',
+    installApp: 'Встановити як застосунок',
+    installIosHint: 'На iPhone: натисни «Поділитися» в Safari та обери «На початковий екран».',
+    installDone: 'Застосунок готовий до встановлення',
+    resumeLabel: 'Ви зупинилися на:',
+    resumeBtn: 'Продовжити',
+    backupHint: 'Резервна копія нотаток і закладок',
+    exportBackup: 'Експорт JSON',
+    importBackup: 'Імпорт',
+    backupExported: 'Резервну копію збережено',
+    backupImported: 'Нотатки та закладки відновлено',
+    backupError: 'Не вдалося прочитати файл копії',
     beforeReading: 'Контекст перед читанням (15 сек)',
-    tapHint: 'Натисни на будь-який вірш для розбору грецького оригіналу, пояснення та нотаток.',
+    tapHint: 'Натисни на будь-який вірш, щоб розкрити грецький оригінал, або тапни по грецькому слову.',
+    studyVerseLink: 'Розібрати вірш · Сенс · Нотатка',
+    tapWordHint: 'Натисни на будь-яке грецьке слово для перекладу та вимови',
+    alsoInBible: 'Де ще зустрічається це слово',
+    simplerBtn: 'Пояснити цей вірш ще простіше',
+    simplerHide: 'Згорнути покроковий розбір',
+    classicVsDirect: 'Порівняння класичного і прямого перекладу',
     chapterMastered: 'Осмислено',
     afterReadingLabel: 'Після читання · Сенс розділу',
     greekSpotlightLabel: 'З грецького оригіналу',
@@ -478,7 +597,7 @@ const UI = {
     pronunciationLabel: 'Вимова',
     keyGreekWords: 'Ключові грецькі слова',
     plainMeaning: 'Простими словами',
-    historicalContext: 'Контекст книги',
+    historicalContext: 'Контекст розділу',
     personalNote: 'Особиста нотатка',
     notePlaceholder: 'Запиши думку, яка зачепила...',
     noteSaved: 'Збережено',
@@ -504,8 +623,9 @@ const UI = {
     quizScoreLabel: 'Точних відповідей',
     quizRetry: 'Ще раз',
     quizNextChapter: 'Наступний розділ',
-    parallelToastOn: 'Грецький оригінал і переклад під віршами увімкнено',
-    parallelToastOff: 'Режим чистого читання'
+    modeToastTap: 'Грецький оригінал: по натисканню на вірш',
+    modeToastAll: 'Грецький оригінал: під кожним віршем',
+    modeToastOff: 'Режим чистого читання'
   },
   en: {
     navRead: 'Read',
@@ -516,8 +636,32 @@ const UI = {
     themeIvory: 'White',
     themeVespers: 'Night',
     fontSizeLabel: 'Font',
+    greekModeLabel: 'Greek original',
+    greekModeTap: 'On verse tap',
+    greekModeTapDesc: 'Calm book flow, Greek under active verse',
+    greekModeAll: 'Under every verse',
+    greekModeAllDesc: 'All 3 layers visible across the chapter',
+    greekModeOff: 'Hidden',
+    greekModeOffDesc: 'Standard translation only',
+    installApp: 'Install as app',
+    installIosHint: 'On iPhone: tap Share in Safari, then choose "Add to Home Screen."',
+    installDone: 'Ready to install',
+    resumeLabel: 'Last read:',
+    resumeBtn: 'Resume',
+    backupHint: 'Backup of notes, highlights & bookmarks',
+    exportBackup: 'Export JSON',
+    importBackup: 'Import',
+    backupExported: 'Backup file downloaded',
+    backupImported: 'Notes and bookmarks restored',
+    backupError: 'Could not read backup file',
     beforeReading: 'Before reading context (15 sec)',
-    tapHint: 'Tap any verse for Greek word study, plain explanation, and personal notes.',
+    tapHint: 'Tap any verse to reveal the Greek original, or tap any Greek word for its meaning.',
+    studyVerseLink: 'Study verse · Meaning · Note',
+    tapWordHint: 'Tap any Greek word to inspect pronunciation and meaning',
+    alsoInBible: 'Where else this word shines',
+    simplerBtn: 'Break this verse down simply',
+    simplerHide: 'Hide step-by-step breakdown',
+    classicVsDirect: 'Standard vs. direct Greek wording',
     chapterMastered: 'Understood',
     afterReadingLabel: 'After reading · Chapter meaning',
     greekSpotlightLabel: 'From the Greek original',
@@ -544,7 +688,7 @@ const UI = {
     pronunciationLabel: 'Reading',
     keyGreekWords: 'Key Greek words',
     plainMeaning: 'In plain words',
-    historicalContext: 'Book context',
+    historicalContext: 'Chapter context',
     personalNote: 'Personal note',
     notePlaceholder: 'Write down a thought that stood out...',
     noteSaved: 'Saved',
@@ -570,8 +714,9 @@ const UI = {
     quizScoreLabel: 'Correct answers',
     quizRetry: 'Try again',
     quizNextChapter: 'Next chapter',
-    parallelToastOn: 'Inline Greek original and direct translation enabled',
-    parallelToastOff: 'Clean reading mode'
+    modeToastTap: 'Greek original: reveal on verse tap',
+    modeToastAll: 'Greek original: under every verse',
+    modeToastOff: 'Clean reading mode'
   }
 };
 
@@ -585,13 +730,15 @@ const defaultState = {
   book: 43,
   chapter: 1,
   selectedVerse: 1,
+  expandedVerse: 1,
   selectedWordIdx: 0,
   drawerTab: 'original', // 'original' | 'meaning' | 'note'
-  parallelGreek: true,
-  preContextOpen: false, // collapsed by default for clean book opening
+  greekMode: 'tap', // 'tap' | 'all' | 'off'
+  preContextOpen: false,
   libraryTestament: 'nt',
   librarySelectedBook: 43,
   journalFilter: 'all',
+  lastRead: null,
   highlights: {},
   bookmarks: [],
   notes: {},
@@ -604,9 +751,14 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...defaultState };
     const p = JSON.parse(raw);
+    let greekMode = p.greekMode;
+    if (!['tap', 'all', 'off'].includes(greekMode)) {
+      greekMode = p.parallelGreek === false ? 'off' : 'tap';
+    }
     return {
       ...defaultState,
       ...p,
+      greekMode,
       highlights: p.highlights || {},
       bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
       notes: p.notes || {},
@@ -622,6 +774,9 @@ let state = loadState();
 let booksList = [];
 let currentData = null;
 let drawerOpen = false;
+let focusedGreekWord = null;
+let simplerBreakdownOpen = false;
+let deferredInstallPrompt = null;
 let quizSession = { key: '', qIndex: 0, answered: null, score: 0, finished: false };
 
 function saveState() {
@@ -637,13 +792,27 @@ function escapeHtml(str) {
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function renderInteractiveGreek(greekText, curatedWords = [], activeToken = '') {
+  if (!greekText) return '';
+  const activeClean = activeToken ? activeToken.replace(/[,.;:·?!«»"()\[\]’']/g, '') : '';
+  return String(greekText).split(/(\s+)/).map(part => {
+    if (!part || /^\s+$/.test(part)) return part;
+    const match = part.match(/^([,.;:·?!«»"()\[\]’']*)([\u0370-\u03ff\u1f00-\u1fff]+)([,.;:·?!«»"()\[\]’']*)$/);
+    if (!match) return escapeHtml(part);
+    const [, lead, word, trail] = match;
+    const rich = isRichGreekWord(word, curatedWords);
+    const isAct = activeClean && word === activeClean;
+    return `${escapeHtml(lead)}<span class="gr-word ${rich ? 'gr-rich' : ''} ${isAct ? 'gr-active' : ''}" data-gr-word="${escapeHtml(word)}">${escapeHtml(word)}</span>${escapeHtml(trail)}`;
+  }).join('');
+}
+
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.style.opacity = '1';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2000);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
 }
 
 function cacheVerseSnapshot(b, c, vObj) {
@@ -670,14 +839,23 @@ async function fetchBooks() {
   booksList = getBooks();
 }
 
+function updateLastRead(book, chapter, verse) {
+  state.lastRead = { book, chapter, verse, ts: Date.now() };
+  saveState();
+}
+
 async function loadChapter(book, chapter, verseNum = 1, keepView = false) {
   const data = await getChapter(book, chapter, state.lang);
   if (!data) return;
   currentData = data;
   state.book = currentData.book;
   state.chapter = currentData.chapter;
-  state.selectedVerse = Math.min(verseNum, currentData.verses.length);
+  const safeV = Math.max(1, Math.min(verseNum, currentData.verses.length));
+  state.selectedVerse = safeV;
+  state.expandedVerse = safeV;
   state.selectedWordIdx = 0;
+  focusedGreekWord = null;
+  simplerBreakdownOpen = false;
   if (!keepView) state.view = 'read';
 
   const ck = chKey(state.book, state.chapter);
@@ -685,15 +863,15 @@ async function loadChapter(book, chapter, verseNum = 1, keepView = false) {
     quizSession = { key: ck, qIndex: 0, answered: null, score: 0, finished: false };
   }
 
-  saveState();
+  updateLastRead(state.book, state.chapter, safeV);
   applyThemeAndLangUI();
   renderViewsVisibility();
   renderReader();
   if (drawerOpen) renderDrawer();
 
-  if (verseNum > 1) {
+  if (safeV > 1) {
     setTimeout(() => {
-      const el = document.getElementById(`verse-el-${verseNum}`);
+      const el = document.getElementById(`verse-el-${safeV}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 60);
   } else {
@@ -707,6 +885,10 @@ async function loadChapter(book, chapter, verseNum = 1, keepView = false) {
 function applyThemeAndLangUI() {
   document.getElementById('app-root').setAttribute('data-theme', state.theme);
   document.documentElement.lang = state.lang === 'ua' ? 'uk' : state.lang;
+
+  const themeColors = { parchment: '#F9F6F0', ivory: '#FFFFFF', vespers: '#141210' };
+  const metaTheme = document.getElementById('meta-theme-color');
+  if (metaTheme) metaTheme.setAttribute('content', themeColors[state.theme] || '#F9F6F0');
 
   if (currentData) {
     document.getElementById('header-chapter-label').textContent = currentData.refShort[state.lang];
@@ -740,8 +922,24 @@ function applyThemeAndLangUI() {
 
   const pBtn = document.getElementById('toggle-parallel-btn');
   const pDot = document.getElementById('parallel-dot');
-  pBtn.style.color = state.parallelGreek ? 'var(--accent)' : 'var(--ink-muted)';
-  pDot.style.background = state.parallelGreek ? 'var(--accent)' : 'var(--line-strong)';
+  const isOn = state.greekMode !== 'off';
+  pBtn.style.color = isOn ? 'var(--accent)' : 'var(--ink-muted)';
+  if (state.greekMode === 'all') {
+    pDot.style.background = 'var(--accent)';
+    pDot.style.border = 'none';
+  } else if (state.greekMode === 'tap') {
+    pDot.style.background = 'transparent';
+    pDot.style.border = '1.5px solid var(--accent)';
+  } else {
+    pDot.style.background = 'var(--line-strong)';
+    pDot.style.border = 'none';
+  }
+
+  document.querySelectorAll('.gmode-opt').forEach(btn => {
+    const active = btn.dataset.greekMode === state.greekMode;
+    btn.style.background = active ? 'var(--bg-active)' : 'transparent';
+    btn.style.outline = active ? '1px solid var(--accent)' : 'none';
+  });
 
   document.querySelectorAll('.theme-opt').forEach(btn => {
     btn.style.outline = btn.dataset.setTheme === state.theme ? '1.5px solid var(--accent)' : 'none';
@@ -784,14 +982,14 @@ function renderReader() {
   prevBtn.disabled = isFirst; prevBtn.style.opacity = isFirst ? '0.3' : '1';
   nextBtn.disabled = isLast;  nextBtn.style.opacity = isLast ? '0.3' : '1';
 
-  // Pure minimalist verses: zero inner boxes, zero Strong's code noise in main flow
   const container = document.getElementById('verses-container');
   container.innerHTML = ch.verses.map(item => {
     const key = vKey(ch.book, ch.chapter, item.v);
     const hl = state.highlights[key] || '';
     const isBm = state.bookmarks.includes(key);
     const hasNote = Boolean(state.notes[key] && state.notes[key].trim());
-    const isSel = drawerOpen && state.selectedVerse === item.v;
+    const isExpanded = state.greekMode === 'all' || (state.greekMode === 'tap' && state.expandedVerse === item.v);
+    const isSel = (drawerOpen && state.selectedVerse === item.v) || (state.greekMode === 'tap' && state.expandedVerse === item.v);
     const litText = getLitText(item);
 
     return `
@@ -809,11 +1007,18 @@ function renderReader() {
             <p class="font-scripture leading-[1.78] m-0" style="font-size: ${state.fontSize}px; color: var(--ink-primary);">
               <span class="v-main">${escapeHtml(item[state.lang])}</span>
             </p>
-            ${state.parallelGreek && item.gr ? `
-              <!-- 2. Greek Original + 3. Direct translation in user's language (quiet unboxed editorial stack) -->
-              <div class="mt-2 pl-3 space-y-1" style="border-left: 1.5px solid var(--line-strong);">
-                <p class="font-greek leading-[1.55] m-0" style="font-size: ${Math.max(13.5, state.fontSize - 3.5)}px; color: var(--ink-muted);">${escapeHtml(item.gr)}</p>
+            ${isExpanded && item.gr ? `
+              <!-- 2. Interactive Greek Original + 3. Direct translation in user's language -->
+              <div class="mt-2 pl-3 space-y-1 fade-in" style="border-left: 1.5px solid var(--line-strong);">
+                <p class="font-greek leading-[1.58] m-0" style="font-size: ${Math.max(13.5, state.fontSize - 3.5)}px; color: var(--ink-muted);">${renderInteractiveGreek(item.gr, item.words)}</p>
                 <p class="leading-[1.55] m-0" style="font-size: ${Math.max(13.5, state.fontSize - 4)}px; color: var(--ink-secondary);">${escapeHtml(litText)}</p>
+                ${state.greekMode === 'tap' ? `
+                  <div class="pt-1.5 flex items-center gap-3">
+                    <button data-open-drawer="${item.v}" class="text-[11px] font-medium hover:opacity-75 transition-opacity" style="color: var(--accent);">
+                      ${escapeHtml(t('studyVerseLink'))} →
+                    </button>
+                  </div>
+                ` : ''}
               </div>
             ` : ''}
           </div>
@@ -828,10 +1033,45 @@ function renderReader() {
     `;
   }).join('');
 
+  // Tapping an individual Greek word opens that word's breakdown immediately
+  container.querySelectorAll('.gr-word').forEach(span => {
+    span.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const row = span.closest('[data-verse]');
+      if (!row) return;
+      const vNum = Number(row.dataset.verse);
+      openVerseDrawer(vNum, { greekToken: span.dataset.grWord, tab: 'original' });
+    });
+  });
+
+  // Explicit "Разобрать стих" button in tap mode
+  container.querySelectorAll('[data-open-drawer]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVerseDrawer(Number(btn.dataset.openDrawer));
+    });
+  });
+
   container.querySelectorAll('[data-verse]').forEach(el => {
-    el.addEventListener('click', () => openVerseDrawer(Number(el.dataset.verse)));
+    const handleSelect = () => {
+      const vNum = Number(el.dataset.verse);
+      updateLastRead(ch.book, ch.chapter, vNum);
+      if (state.greekMode === 'tap') {
+        if (state.expandedVerse === vNum) {
+          openVerseDrawer(vNum);
+        } else {
+          state.expandedVerse = vNum;
+          state.selectedVerse = vNum;
+          saveState();
+          renderReader();
+        }
+      } else {
+        openVerseDrawer(vNum);
+      }
+    };
+    el.addEventListener('click', handleSelect);
     el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVerseDrawer(Number(el.dataset.verse)); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelect(); }
     });
   });
 
@@ -855,13 +1095,24 @@ function renderReader() {
 }
 
 // ============================================================
-// ON-DEMAND SLIDE-OVER VERSE DRAWER (3 CLEAN TABS)
+// ON-DEMAND SLIDE-OVER VERSE DRAWER (3 CLEAN TABS + INTERACTIVE WORDS)
 // ============================================================
-function openVerseDrawer(vNum) {
+function openVerseDrawer(vNum, opts = {}) {
   state.selectedVerse = vNum;
+  state.expandedVerse = vNum;
   state.selectedWordIdx = 0;
+  simplerBreakdownOpen = false;
+  if (opts.tab) state.drawerTab = opts.tab;
+
+  const vObj = currentData && currentData.verses.find(x => x.v === vNum);
+  if (opts.greekToken && vObj) {
+    focusedGreekWord = lookupGreekWord(opts.greekToken, vObj.words || []);
+  } else {
+    focusedGreekWord = null;
+  }
+
   drawerOpen = true;
-  saveState();
+  if (currentData) updateLastRead(currentData.book, currentData.chapter, vNum);
 
   document.querySelectorAll('.verse-item').forEach(row => {
     const active = Number(row.dataset.verse) === vNum;
@@ -876,9 +1127,44 @@ function openVerseDrawer(vNum) {
 
 function closeVerseDrawer() {
   drawerOpen = false;
+  focusedGreekWord = null;
   document.getElementById('verse-drawer').classList.remove('open');
   document.body.style.overflow = '';
-  document.querySelectorAll('.verse-item.is-selected').forEach(r => r.classList.remove('is-selected'));
+  if (state.greekMode !== 'tap') {
+    document.querySelectorAll('.verse-item.is-selected').forEach(r => r.classList.remove('is-selected'));
+  }
+}
+
+function renderWordDetailBlock(wordObj) {
+  if (!wordObj) return '';
+  const pron = (state.lang === 'en') ? (wordObj.tr || '') : (wordObj.tr_ru || wordObj.tr || '');
+  const showLemma = wordObj.token && wordObj.gr && wordObj.token !== wordObj.gr;
+  const refs = Array.isArray(wordObj.refs) ? wordObj.refs : [];
+
+  return `
+    <div class="pl-3.5 py-1 text-sm leading-relaxed fade-in" style="border-left: 2px solid var(--accent); color: var(--ink-secondary);">
+      <div class="flex flex-wrap items-baseline gap-2 mb-1">
+        <span class="font-greek text-base font-medium" style="color: var(--ink-primary);">${escapeHtml(wordObj.token || wordObj.gr)}</span>
+        ${showLemma ? `<span class="text-xs font-greek" style="color: var(--ink-muted);">→ ${escapeHtml(wordObj.gr)}</span>` : ''}
+      </div>
+      <div class="text-xs mb-1.5" style="color: var(--ink-muted);">
+        ${escapeHtml(pron)}${wordObj.strong ? ` · Strong ${escapeHtml(wordObj.strong)}` : ''}
+      </div>
+      <p class="m-0">${escapeHtml(wordObj[state.lang] || wordObj.ru)}</p>
+      ${refs.length ? `
+        <div class="mt-3 pt-2.5 line-t">
+          <div class="text-[10px] uppercase tracking-[0.12em] mb-1.5" style="color: var(--ink-muted);">${escapeHtml(t('alsoInBible'))}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${refs.map(([bId, chNum, vNum]) => `
+              <button data-ref-jump="${bId}:${chNum}:${vNum}" class="text-[11px] px-2 py-0.5 rounded line-all hover:opacity-75 transition-opacity" style="color: var(--accent);">
+                ${escapeHtml(getBookName(bId, state.lang))} ${chNum}:${vNum}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
 }
 
 function renderDrawer() {
@@ -894,7 +1180,7 @@ function renderDrawer() {
 
   const words = vObj.words || [];
   const wordIdx = Math.min(state.selectedWordIdx, Math.max(0, words.length - 1));
-  const activeWord = words[wordIdx] || null;
+  const activeWord = focusedGreekWord || words[wordIdx] || null;
   const greekLbl = ch.testament === 'ot' ? t('greekLabelOT') : t('greekLabelNT');
 
   const hlColors = [
@@ -913,6 +1199,7 @@ function renderDrawer() {
   let tabBody = '';
 
   if (state.drawerTab === 'original') {
+    const activeToken = focusedGreekWord ? (focusedGreekWord.token || '') : '';
     tabBody = `
       <div class="space-y-5 fade-in">
         <div>
@@ -923,12 +1210,19 @@ function renderDrawer() {
         ${vObj.gr ? `
           <div class="pt-4 line-t">
             <div class="text-[11px] uppercase tracking-[0.12em] mb-1.5" style="color: var(--accent);">${escapeHtml(greekLbl)}</div>
-            <p class="font-greek text-[17px] leading-[1.65] m-0" style="color: var(--ink-primary);">${escapeHtml(vObj.gr)}</p>
+            <p class="font-greek text-[17px] leading-[1.72] m-0" style="color: var(--ink-primary);">${renderInteractiveGreek(vObj.gr, words, activeToken)}</p>
+            <p class="text-[11px] mt-1.5 mb-0" style="color: var(--ink-muted);">${escapeHtml(t('tapWordHint'))}</p>
             ${vObj.translit && vObj.translit[state.lang] ? `
               <p class="text-xs italic mt-2 m-0 leading-relaxed" style="color: var(--ink-muted);">
                 ${escapeHtml(t('pronunciationLabel'))}: ${escapeHtml(vObj.translit[state.lang])}
               </p>
             ` : ''}
+          </div>
+        ` : ''}
+
+        ${focusedGreekWord ? `
+          <div class="pt-4 line-t">
+            ${renderWordDetailBlock(focusedGreekWord)}
           </div>
         ` : ''}
 
@@ -941,18 +1235,16 @@ function renderDrawer() {
           <div class="pt-4 line-t">
             <div class="text-[11px] uppercase tracking-[0.12em] mb-2.5" style="color: var(--ink-muted);">${escapeHtml(t('keyGreekWords'))}</div>
             <div class="flex flex-wrap gap-2 mb-3">
-              ${words.map((w, idx) => `
-                <button data-word-idx="${idx}" class="px-2.5 py-1 rounded text-sm font-greek transition-colors" style="background: ${idx === wordIdx ? 'var(--bg-active)' : 'transparent'}; color: ${idx === wordIdx ? 'var(--accent)' : 'var(--ink-secondary)'}; border: 1px solid ${idx === wordIdx ? 'var(--accent)' : 'var(--line)'};">
-                  ${escapeHtml(w.gr)}
-                </button>
-              `).join('')}
+              ${words.map((w, idx) => {
+                const isChipActive = !focusedGreekWord && idx === wordIdx;
+                return `
+                  <button data-word-idx="${idx}" class="px-2.5 py-1 rounded text-sm font-greek transition-colors" style="background: ${isChipActive ? 'var(--bg-active)' : 'transparent'}; color: ${isChipActive ? 'var(--accent)' : 'var(--ink-secondary)'}; border: 1px solid ${isChipActive ? 'var(--accent)' : 'var(--line)'};">
+                    ${escapeHtml(w.gr)}
+                  </button>
+                `;
+              }).join('')}
             </div>
-            ${activeWord ? `
-              <div class="pl-3.5 py-0.5 text-sm leading-relaxed" style="border-left: 2px solid var(--accent); color: var(--ink-secondary);">
-                <div class="text-xs mb-1" style="color: var(--ink-muted);">${escapeHtml(activeWord.tr)} · Strong ${escapeHtml(activeWord.strong)}</div>
-                <p class="m-0">${escapeHtml(activeWord[state.lang])}</p>
-              </div>
-            ` : ''}
+            ${!focusedGreekWord && activeWord ? renderWordDetailBlock(activeWord) : ''}
           </div>
         ` : ''}
       </div>
@@ -964,6 +1256,35 @@ function renderDrawer() {
           <div class="text-[11px] uppercase tracking-[0.12em] mb-2" style="color: var(--accent);">${escapeHtml(t('plainMeaning'))}</div>
           <p class="text-[15px] leading-[1.75] m-0" style="color: var(--ink-primary);">${escapeHtml(vObj.plain[state.lang])}</p>
         </div>
+
+        <div class="pt-4 line-t">
+          <button id="toggle-simpler-btn" class="text-xs font-medium hover:opacity-75 transition-opacity flex items-center gap-1.5" style="color: var(--accent);">
+            <span>${escapeHtml(simplerBreakdownOpen ? t('simplerHide') : t('simplerBtn'))}</span>
+            <span>${simplerBreakdownOpen ? '↑' : '↓'}</span>
+          </button>
+
+          ${simplerBreakdownOpen ? `
+            <div class="mt-4 space-y-4 fade-in">
+              <div class="pl-3.5 space-y-2" style="border-left: 1.5px solid var(--line-strong);">
+                <div class="text-[11px] uppercase tracking-[0.12em]" style="color: var(--ink-muted);">${escapeHtml(t('classicVsDirect'))}</div>
+                <p class="font-scripture text-sm leading-relaxed m-0" style="color: var(--ink-secondary);">1. ${escapeHtml(vObj[state.lang])}</p>
+                <p class="text-sm leading-relaxed m-0" style="color: var(--ink-primary);">2. ${escapeHtml(litText)}</p>
+              </div>
+              ${words.length ? `
+                <div class="space-y-2.5">
+                  ${words.slice(0, 3).map(w => `
+                    <div class="text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                      <span class="font-greek font-medium" style="color: var(--ink-primary);">${escapeHtml(w.gr)}</span>
+                      <span class="text-xs" style="color: var(--ink-muted);"> (${escapeHtml(state.lang === 'en' ? w.tr : (w.tr_ru || w.tr))})</span>:
+                      ${escapeHtml(w[state.lang] || w.ru)}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+
         <div class="pt-5 line-t">
           <div class="text-[11px] uppercase tracking-[0.12em] mb-2" style="color: var(--ink-muted);">${escapeHtml(t('historicalContext'))}</div>
           <p class="text-sm leading-[1.7] m-0" style="color: var(--ink-secondary);">${escapeHtml(vObj.context[state.lang])}</p>
@@ -1019,7 +1340,7 @@ function renderDrawer() {
       </div>
     </div>
 
-    <!-- 3 Clean Tabs (No wall of nested cards!) -->
+    <!-- 3 Clean Tabs -->
     <div class="flex items-center gap-6 mb-6 line-b text-xs uppercase tracking-[0.12em]">
       ${tabs.map(tb => {
         const active = state.drawerTab === tb.id;
@@ -1074,12 +1395,38 @@ function renderDrawer() {
     showToast(t('copiedToast'));
   });
 
+  // Tappable Greek words inside the drawer
+  root.querySelectorAll('.gr-word').forEach(span => {
+    span.addEventListener('click', () => {
+      focusedGreekWord = lookupGreekWord(span.dataset.grWord, words);
+      renderDrawer();
+    });
+  });
+
   root.querySelectorAll('[data-word-idx]').forEach(btn => {
     btn.addEventListener('click', () => {
+      focusedGreekWord = null;
       state.selectedWordIdx = Number(btn.dataset.wordIdx);
       renderDrawer();
     });
   });
+
+  // Cross-reference jumps ("Где ещё встречается")
+  root.querySelectorAll('[data-ref-jump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [bId, cNum, vNum] = btn.dataset.refJump.split(':').map(Number);
+      closeVerseDrawer();
+      loadChapter(bId, cNum, vNum);
+    });
+  });
+
+  const simplerBtn = root.querySelector('#toggle-simpler-btn');
+  if (simplerBtn) {
+    simplerBtn.addEventListener('click', () => {
+      simplerBreakdownOpen = !simplerBreakdownOpen;
+      renderDrawer();
+    });
+  }
 
   const noteInput = root.querySelector('[data-note-input]');
   const savedBadge = root.querySelector('.note-saved-badge');
@@ -1208,6 +1555,17 @@ function renderQuiz() {
 // FULL 66-BOOK LIBRARY + SEARCH
 // ============================================================
 function renderLibrary() {
+  // Quiet "Continue reading" bar showing exact last-read verse
+  const resumeBar = document.getElementById('resume-reading-bar');
+  const resumeRef = document.getElementById('resume-reading-ref');
+  if (resumeBar && resumeRef && state.lastRead) {
+    const lr = state.lastRead;
+    resumeRef.textContent = `${getBookName(lr.book, state.lang)} ${lr.chapter}:${lr.verse}`;
+    resumeBar.classList.remove('hidden');
+  } else if (resumeBar) {
+    resumeBar.classList.add('hidden');
+  }
+
   document.querySelectorAll('.test-tab-btn').forEach(btn => {
     const active = btn.dataset.testament === state.libraryTestament;
     btn.style.color = active ? 'var(--ink-primary)' : 'var(--ink-muted)';
@@ -1303,7 +1661,7 @@ function handleSearchInput(q) {
 }
 
 // ============================================================
-// JOURNAL
+// JOURNAL + BACKUP EXPORT / IMPORT
 // ============================================================
 function renderJournal() {
   document.querySelectorAll('.jfilter-btn').forEach(btn => {
@@ -1361,6 +1719,66 @@ function renderJournal() {
   });
 }
 
+function exportBackupJson() {
+  const backup = {
+    app: 'LOGOS-Bible',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    lastRead: state.lastRead,
+    bookmarks: state.bookmarks,
+    highlights: state.highlights,
+    notes: state.notes,
+    savedVerseCache: state.savedVerseCache,
+    quizProgress: state.quizProgress
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const day = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `logos-bible-backup-${day}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(t('backupExported'));
+}
+
+function importBackupJson(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || '{}'));
+      if (!data || typeof data !== 'object') throw new Error('Invalid');
+      if (Array.isArray(data.bookmarks)) {
+        state.bookmarks = Array.from(new Set([...state.bookmarks, ...data.bookmarks]));
+      }
+      if (data.highlights && typeof data.highlights === 'object') {
+        state.highlights = { ...state.highlights, ...data.highlights };
+      }
+      if (data.notes && typeof data.notes === 'object') {
+        state.notes = { ...state.notes, ...data.notes };
+      }
+      if (data.savedVerseCache && typeof data.savedVerseCache === 'object') {
+        state.savedVerseCache = { ...state.savedVerseCache, ...data.savedVerseCache };
+      }
+      if (data.quizProgress && typeof data.quizProgress === 'object') {
+        state.quizProgress = { ...state.quizProgress, ...data.quizProgress };
+      }
+      if (data.lastRead && data.lastRead.book) {
+        state.lastRead = data.lastRead;
+      }
+      saveState();
+      applyThemeAndLangUI();
+      renderJournal();
+      showToast(t('backupImported'));
+    } catch (e) {
+      showToast(t('backupError'));
+    }
+  };
+  reader.readAsText(file);
+}
+
 // ============================================================
 // NAVIGATION & EVENTS
 // ============================================================
@@ -1404,6 +1822,14 @@ function initEvents() {
   document.getElementById('chapter-picker-btn').addEventListener('click', openLibrary);
   document.getElementById('all-books-inline-btn').addEventListener('click', openLibrary);
 
+  const resumeBtn = document.getElementById('resume-reading-btn');
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', () => {
+      if (state.lastRead) loadChapter(state.lastRead.book, state.lastRead.chapter, state.lastRead.verse);
+      else switchView('read');
+    });
+  }
+
   document.getElementById('prev-chapter-btn').addEventListener('click', goPrevChapter);
   document.getElementById('next-chapter-btn').addEventListener('click', goNextChapter);
 
@@ -1419,17 +1845,41 @@ function initEvents() {
     });
   });
 
-  document.getElementById('toggle-parallel-btn').addEventListener('click', () => {
-    state.parallelGreek = !state.parallelGreek;
-    saveState(); applyThemeAndLangUI();
-    if (state.view === 'read') renderReader();
-    showToast(state.parallelGreek ? t('parallelToastOn') : t('parallelToastOff'));
-  });
-
+  // 3-mode ΕΛΛ popover
+  const gBtn = document.getElementById('toggle-parallel-btn');
+  const gPop = document.getElementById('greek-mode-popover');
   const sBtn = document.getElementById('settings-btn');
   const sPop = document.getElementById('settings-popover');
-  sBtn.addEventListener('click', (e) => { e.stopPropagation(); sPop.classList.toggle('hidden'); });
-  document.addEventListener('click', (e) => { if (!sPop.contains(e.target) && e.target !== sBtn) sPop.classList.add('hidden'); });
+
+  gBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sPop.classList.add('hidden');
+    gPop.classList.toggle('hidden');
+  });
+
+  sBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    gPop.classList.add('hidden');
+    sPop.classList.toggle('hidden');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!sPop.contains(e.target) && e.target !== sBtn) sPop.classList.add('hidden');
+    if (!gPop.contains(e.target) && !gBtn.contains(e.target)) gPop.classList.add('hidden');
+  });
+
+  document.querySelectorAll('[data-greek-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.greekMode;
+      state.greekMode = m;
+      if (m === 'tap' && !state.expandedVerse) state.expandedVerse = state.selectedVerse || 1;
+      saveState();
+      applyThemeAndLangUI();
+      gPop.classList.add('hidden');
+      if (state.view === 'read') renderReader();
+      showToast(m === 'all' ? t('modeToastAll') : m === 'tap' ? t('modeToastTap') : t('modeToastOff'));
+    });
+  });
 
   document.querySelectorAll('[data-set-theme]').forEach(btn => {
     btn.addEventListener('click', () => { state.theme = btn.dataset.setTheme; saveState(); applyThemeAndLangUI(); });
@@ -1444,6 +1894,27 @@ function initEvents() {
   document.getElementById('font-reset-btn').addEventListener('click', () => {
     state.fontSize = 19; saveState(); applyThemeAndLangUI(); if (state.view === 'read') renderReader();
   });
+
+  // PWA install prompt handler
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  const pwaBtn = document.getElementById('pwa-install-btn');
+  const pwaIosHint = document.getElementById('pwa-ios-hint');
+  if (pwaBtn) {
+    pwaBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        sPop.classList.add('hidden');
+      } else if (pwaIosHint) {
+        pwaIosHint.classList.toggle('hidden');
+      }
+    });
+  }
 
   document.getElementById('pre-context-toggle').addEventListener('click', () => {
     state.preContextOpen = !state.preContextOpen;
@@ -1467,18 +1938,59 @@ function initEvents() {
     btn.addEventListener('click', () => { state.journalFilter = btn.dataset.jfilter; saveState(); renderJournal(); });
   });
 
+  // Backup export / import
+  const expBtn = document.getElementById('export-backup-btn');
+  const impBtn = document.getElementById('import-backup-btn');
+  const impFile = document.getElementById('import-backup-file');
+  if (expBtn) expBtn.addEventListener('click', exportBackupJson);
+  if (impBtn && impFile) {
+    impBtn.addEventListener('click', () => impFile.click());
+    impFile.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) importBackupJson(f);
+      impFile.value = '';
+    });
+  }
+
+  // Scroll progress + quiet verse reading memory
+  let scrollTrackTimer = null;
   window.addEventListener('scroll', () => {
     if (state.view !== 'read') { document.getElementById('read-progress-bar').style.width = '0%'; return; }
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
     document.getElementById('read-progress-bar').style.width = `${pct.toFixed(1)}%`;
+
+    clearTimeout(scrollTrackTimer);
+    scrollTrackTimer = setTimeout(() => {
+      if (!currentData || state.view !== 'read') return;
+      const rows = document.querySelectorAll('#verses-container [data-verse]');
+      for (const r of rows) {
+        const rect = r.getBoundingClientRect();
+        if (rect.top >= 64 && rect.top <= window.innerHeight * 0.65) {
+          const v = Number(r.dataset.verse);
+          if (!state.lastRead || state.lastRead.book !== currentData.book || state.lastRead.chapter !== currentData.chapter || state.lastRead.verse !== v) {
+            updateLastRead(currentData.book, currentData.chapter, v);
+          }
+          break;
+        }
+      }
+    }, 450);
   }, { passive: true });
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
 }
 
 (async function bootstrap() {
   initEvents();
   await fetchBooks();
-  await loadChapter(state.book, state.chapter, state.selectedVerse, true);
+  const startBook = (state.lastRead && state.lastRead.book) ? state.lastRead.book : state.book;
+  const startChapter = (state.lastRead && state.lastRead.chapter) ? state.lastRead.chapter : state.chapter;
+  const startVerse = (state.lastRead && state.lastRead.verse) ? state.lastRead.verse : state.selectedVerse;
+  await loadChapter(startBook, startChapter, startVerse, true);
   if (state.view === 'library') renderLibrary();
   if (state.view === 'journal') renderJournal();
 })();

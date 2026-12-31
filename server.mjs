@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { BOOKS } from './data/books.mjs';
 import { CURATED_CHAPTERS } from './data/curated.mjs';
+import { JOHN_CURATED } from './data/johnCurated.mjs';
 import { extractGreekWords, transliterateGreek, GREEK_LEXICON } from './data/greekLexicon.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -219,11 +220,13 @@ function getChapterPayload(bookId, chapterNum) {
 
   const chapterGreekTerms = [];
   const seenStrong = new Set();
+  const johnCh = (bookId === 43 && JOHN_CURATED[safeCh]) ? JOHN_CURATED[safeCh] : null;
 
   const verses = rawVerses.map(row => {
     const cv = curatedVerseMap.get(row.verse);
+    const kv = (johnCh && johnCh.keyVerses && johnCh.keyVerses[row.verse]) ? johnCh.keyVerses[row.verse] : null;
     const gr = (cv && cv.gr) ? cv.gr : (row.greek || '');
-    const words = (cv && cv.words && cv.words.length) ? cv.words : extractGreekWords(gr, 4);
+    const words = (cv && cv.words && cv.words.length) ? cv.words : extractGreekWords(gr, 5);
 
     for (const w of words) {
       if (w.strong && !seenStrong.has(w.strong)) {
@@ -246,19 +249,20 @@ function getChapterPayload(bookId, chapterNum) {
     };
 
     const topW = words[0];
-    const plain = (cv && cv.plain) ? cv.plain : {
+    const secondW = words[1];
+    const plain = (cv && cv.plain) ? cv.plain : (kv && kv.plain) ? kv.plain : {
       ru: topW
-        ? `В прямом переводе с оригинала этот стих звучит так: «${ru_lit}». Ключевое греческое слово здесь: ${topW.gr} (${topW.tr}). ${topW.ru}`
-        : `В прямом современном переводе с оригинала смысл стиха раскрывается так: «${ru_lit}». Сравни оттенки слов с классическим Синодальным переводом выше.`,
+        ? `Если сказать проще, в прямом переводе с греческого стих звучит так: «${ru_lit}». Смысл держится на слове ${topW.gr} (${topW.tr_ru || topW.tr}): ${topW.ru}${secondW ? ` Рядом звучит ${secondW.gr} (${secondW.tr_ru || secondW.tr}): ${secondW.ru}` : ''}`
+        : `В современном прямом переводе с греческого эта мысль звучит так: «${ru_lit}». Сравни, как формулировки упрощают архаичные обороты классического текста.`,
       ua: topW
-        ? `У прямому перекладі з грецької цей вірш звучить так: «${ua_lit}». Ключове грецьке слово тут: ${topW.gr} (${topW.tr}). ${topW.ua}`
-        : `У прямому перекладі з грецької цей вірш звучить так: «${ua_lit}». Порівняй відтінки значень із перекладом Огієнка вище.`,
+        ? `Простішими словами, у прямому перекладі з грецької цей вірш звучить так: «${ua_lit}». Головний акцент на слові ${topW.gr} (${topW.tr_ru || topW.tr}): ${topW.ua}${secondW ? ` Поруч звучить ${secondW.gr}: ${secondW.ua}` : ''}`
+        : `У прямому перекладі з грецької думка звучить так: «${ua_lit}». Порівняй формулювання з класичним перекладом Огієнка.`,
       en: topW
-        ? `Rendered literally from the original text: "${en_lit}" Key Greek term here is ${topW.gr} (${topW.tr}): ${topW.en}`
-        : `Rendered literally from the original text: "${en_lit}" Compare the word order and phrasing with the standard translation above.`
+        ? `In direct literal order from Greek: "${en_lit}" The verse centers on ${topW.gr} (${topW.tr}): ${topW.en}${secondW ? ` Paired with ${secondW.gr} (${topW.tr}): ${secondW.en}` : ''}`
+        : `Rendered directly from the Greek text: "${en_lit}" Notice how the literal wording sharpens the standard translation above.`
     };
 
-    const context = (cv && cv.context) ? cv.context : {
+    const context = (cv && cv.context) ? cv.context : (kv && kv.context) ? kv.context : (johnCh && johnCh.intro) ? johnCh.intro : {
       ru: `${bookObj.ru}, глава ${safeCh}. ${bookObj.intro.ru}`,
       ua: `${bookObj.ua}, розділ ${safeCh}. ${bookObj.intro.ua}`,
       en: `${bookObj.en}, chapter ${safeCh}. ${bookObj.intro.en}`
@@ -274,13 +278,14 @@ function getChapterPayload(bookId, chapterNum) {
       words,
       plain,
       context,
-      isCurated: Boolean(cv)
+      isCurated: Boolean(cv || kv)
     };
   });
 
   const isOT = bookObj.test === 'ot';
-  const summary = curated ? curated.summary : buildDynamicSummary(bookObj, safeCh, verses, chapterGreekTerms);
-  const quiz = curated ? curated.quiz : buildDynamicQuiz(bookObj, safeCh, verses, chapterGreekTerms);
+  const activeCurated = curated || johnCh;
+  const summary = activeCurated ? activeCurated.summary : buildDynamicSummary(bookObj, safeCh, verses, chapterGreekTerms);
+  const quiz = activeCurated ? activeCurated.quiz : buildDynamicQuiz(bookObj, safeCh, verses, chapterGreekTerms);
 
   const cleanSubtitle = (s) => String(s || '').replace(/\s*\((стихи|вірші|vv\.)[^)]*\)/gi, '');
 
@@ -289,7 +294,7 @@ function getChapterPayload(bookId, chapterNum) {
     chapter: safeCh,
     maxChapters: maxCh,
     testament: bookObj.test,
-    isCurated: Boolean(curated),
+    isCurated: Boolean(activeCurated),
     greekSource: isOT ? 'LXX (Септуагинта)' : 'SBLGNT (Койне)',
     greekSourceEn: isOT ? 'LXX Septuagint' : 'SBLGNT Koine',
     refShort: {
@@ -307,17 +312,17 @@ function getChapterPayload(bookId, chapterNum) {
       ua: `${bookObj.ua}, розділ ${safeCh}`,
       en: `${bookObj.en}, Chapter ${safeCh}`
     },
-    subtitle: curated ? {
-      ru: cleanSubtitle(curated.subtitle.ru),
-      ua: cleanSubtitle(curated.subtitle.ua),
-      en: cleanSubtitle(curated.subtitle.en)
+    subtitle: activeCurated ? {
+      ru: cleanSubtitle(activeCurated.subtitle.ru),
+      ua: cleanSubtitle(activeCurated.subtitle.ua),
+      en: cleanSubtitle(activeCurated.subtitle.en)
     } : {
       ru: `${verses.length} стихов · Полный текст с греческим и прямым переводом`,
       ua: `${verses.length} віршів · Повний текст із грецькою та прямим перекладом`,
       en: `${verses.length} verses · Full text with Greek and direct translation`
     },
     readMinutes: Math.max(2, Math.round(verses.length / 6)),
-    intro: curated ? curated.intro : bookObj.intro,
+    intro: activeCurated ? activeCurated.intro : bookObj.intro,
     verses,
     summary,
     quiz
@@ -327,10 +332,15 @@ function getChapterPayload(bookId, chapterNum) {
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml'
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png'
 };
+
+const JOHN_ALL_CH = Array.from({ length: 21 }, (_, i) => i + 1);
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
@@ -339,7 +349,7 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/books') {
     const payload = BOOKS.map(b => ({
       ...b,
-      curatedChapters: b.id === 43 ? [1] : b.id === 46 ? [13] : b.id === 40 ? [5] : []
+      curatedChapters: b.id === 43 ? JOHN_ALL_CH : b.id === 46 ? [13] : b.id === 40 ? [5] : []
     }));
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
     res.end(JSON.stringify(payload));
