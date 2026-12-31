@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ΛΟΓΟΣ · Bible</title>
   <meta name="description" content="Библия с греческим оригиналом (Койне / Септуагинта), прямым переводом, объяснением глав и квизами на RU, UA и EN." />
-  <meta name="theme-color" content="#F9F6F0" id="meta-theme-color" />
+  <meta name="theme-color" content="#F3E8CE" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ΛΟΓΟΣ" />
@@ -15,13 +15,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     #app-root[data-theme="parchment"] {
-      --bg-page: #F9F6F0;
-      --bg-surface: #FDFBF7;
-      --bg-hover: rgba(138, 102, 54, 0.06);
-      --bg-active: rgba(138, 102, 54, 0.10);
-      --ink-primary: #1C1917;
-      --ink-secondary: #575049;
-      --ink-muted: #8C8277;
+      --bg-page: #F3E8CE;
+      --bg-surface: #F8F0DC;
+      --bg-hover: rgba(128, 92, 42, 0.07);
+      --bg-active: rgba(128, 92, 42, 0.12);
+      --ink-primary: #2A2218;
+      --ink-secondary: #5C4E3C;
+      --ink-muted: #8A7B64;
       --accent: #8F6836;
       --accent-ink: #FDFBF7;
       --line: rgba(28, 25, 23, 0.09);
@@ -65,13 +65,13 @@
     }
 
     #app-root[data-theme="vespers"] {
-      --bg-page: #141210;
-      --bg-surface: #1B1815;
-      --bg-hover: rgba(237, 229, 216, 0.045);
-      --bg-active: rgba(204, 163, 104, 0.12);
-      --ink-primary: #EAE2D6;
-      --ink-secondary: #B3A89A;
-      --ink-muted: #7F7568;
+      --bg-page: #1F1E1C;
+      --bg-surface: #282623;
+      --bg-hover: rgba(226, 218, 206, 0.055);
+      --bg-active: rgba(204, 163, 104, 0.13);
+      --ink-primary: #D1C9BC;
+      --ink-secondary: #A1988B;
+      --ink-muted: #7A7267;
       --accent: #CBA268;
       --accent-ink: #141210;
       --line: rgba(234, 226, 214, 0.09);
@@ -251,9 +251,9 @@
           <div id="settings-popover" class="hidden absolute right-0 mt-3 w-60 p-4 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
             <div class="text-[11px] uppercase tracking-[0.12em] mb-2.5" style="color: var(--ink-muted);" data-i18n="themeLabel">Тема</div>
             <div class="grid grid-cols-3 gap-1.5 mb-4">
-              <button data-set-theme="parchment" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #F9F6F0; color: #1C1917;" data-i18n="themeParchment">Бумага</button>
+              <button data-set-theme="parchment" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #F3E8CE; color: #2A2218;" data-i18n="themeParchment">Бумага</button>
               <button data-set-theme="ivory" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #FFFFFF; color: #141413;" data-i18n="themeIvory">Белая</button>
-              <button data-set-theme="vespers" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #141210; color: #EAE2D6;" data-i18n="themeVespers">Ночь</button>
+              <button data-set-theme="vespers" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #1F1E1C; color: #D1C9BC;" data-i18n="themeVespers">Ночь</button>
             </div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-[11px] uppercase tracking-[0.12em]" style="color: var(--ink-muted);" data-i18n="fontSizeLabel">Шрифт</span>
