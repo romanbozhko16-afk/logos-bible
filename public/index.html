@@ -116,6 +116,14 @@
       border-radius: 4px;
     }
     .verse-item:hover { background-color: var(--bg-hover); }
+    .verse-item { scroll-margin-top: 88px; }
+    .verse-item.verse-reading-mark {
+      border-left: 3px solid var(--chapter-nav-red) !important;
+      background: var(--err-bg);
+      border-radius: 0 8px 8px 0;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
     .verse-item.is-selected { background-color: var(--bg-active); }
 
     .verse-item.hl-gold .v-main { background: var(--hl-gold); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 2px; border-radius: 2px; }
@@ -521,7 +529,11 @@ const UI = {
     backupImported: 'Заметки и закладки восстановлены',
     backupError: 'Не удалось прочитать файл резервной копии',
     beforeReading: 'Контекст перед чтением',
-    tapHint: 'Нажми на любой стих для разбора, греческого оригинала и заметок. Точкой отмечены стихи с особой глубиной.',
+    tapHint: 'Нажми на стих для разбора и заметок · двойной клик ставит красную отметку, где остановился.',
+    readingMarkBadge: 'Остановился здесь',
+    removeMarkBtn: 'Убрать отметку',
+    markSetToast: 'Отметка поставлена',
+    markRemovedToast: 'Отметка убрана',
     studyVerseLink: 'Разобрать стих · Смысл · Заметка',
     tapWordHint: 'Нажми на любое греческое слово для перевода и произношения',
     alsoInBible: 'Где ещё встречается это слово',
@@ -622,7 +634,11 @@ const UI = {
     backupImported: 'Нотатки та закладки відновлено',
     backupError: 'Не вдалося прочитати файл копії',
     beforeReading: 'Контекст перед читанням',
-    tapHint: 'Натисни на будь-який вірш для розбору, грецького оригіналу та нотаток. Крапкою позначено вірші з особливою глибиною.',
+    tapHint: 'Натисни на вірш для розбору та нотаток · подвійний клік ставить червону позначку, де зупинився.',
+    readingMarkBadge: 'Зупинився тут',
+    removeMarkBtn: 'Прибрати позначку',
+    markSetToast: 'Позначку поставлено',
+    markRemovedToast: 'Позначку прибрано',
     studyVerseLink: 'Розібрати вірш · Сенс · Нотатка',
     tapWordHint: 'Натисни на будь-яке грецьке слово для перекладу та вимови',
     alsoInBible: 'Де ще зустрічається це слово',
@@ -723,7 +739,11 @@ const UI = {
     backupImported: 'Notes and bookmarks restored',
     backupError: 'Could not read backup file',
     beforeReading: 'Before reading context',
-    tapHint: 'Tap any verse for Greek word study, plain meaning, and notes. A dot marks verses with deeper Greek insight.',
+    tapHint: 'Tap a verse for study and notes · double-tap sets a red reading mark where you stopped.',
+    readingMarkBadge: 'Stopped here',
+    removeMarkBtn: 'Remove mark',
+    markSetToast: 'Reading mark placed',
+    markRemovedToast: 'Reading mark removed',
     studyVerseLink: 'Study verse · Meaning · Note',
     tapWordHint: 'Tap any Greek word to inspect pronunciation and meaning',
     alsoInBible: 'Where else this word shines',
@@ -801,9 +821,9 @@ const UI = {
 const STORAGE_KEY = 'logos_minimal_v3';
 
 const DEFAULT_SLOTS = [
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43, lastRead: null },
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20, lastRead: null },
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19, lastRead: null }
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43, lastRead: null, readingMark: null },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20, lastRead: null, readingMark: null },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19, lastRead: null, readingMark: null }
 ];
 
 const defaultState = {
@@ -824,6 +844,7 @@ const defaultState = {
   librarySelectedBook: 43,
   journalFilter: 'all',
   lastRead: null,
+  readingMark: null,
   activeSlot: 0,
   bible3Unlocked: false,
   slots: DEFAULT_SLOTS.map(s => ({ ...s })),
@@ -853,7 +874,8 @@ function loadState() {
           theme: saved.theme || fallbackTheme,
           fontSize: Number(saved.fontSize || fallbackFont),
           greekMode: saved.greekMode === 'all' ? 'all' : 'off',
-          lastRead: saved.lastRead || (i === 0 ? (p.lastRead || null) : null)
+          lastRead: saved.lastRead || (i === 0 ? (p.lastRead || null) : null),
+          readingMark: saved.readingMark || null
         };
       }
       if (i === 0 && p.book) {
@@ -891,6 +913,7 @@ function loadState() {
       libraryTestament: cur.libraryTestament || 'nt',
       librarySelectedBook: cur.librarySelectedBook || cur.book,
       lastRead: cur.lastRead || null,
+      readingMark: cur.readingMark || null,
       activeSlot,
       bible3Unlocked,
       slots,
@@ -930,7 +953,8 @@ function snapshotActiveSlot() {
     view: state.view,
     libraryTestament: state.libraryTestament,
     librarySelectedBook: state.librarySelectedBook,
-    lastRead: state.lastRead || null
+    lastRead: state.lastRead || null,
+    readingMark: state.readingMark || null
   };
 }
 
@@ -1138,6 +1162,12 @@ function renderReader() {
     const isBm = state.bookmarks.includes(key);
     const hasNote = Boolean(state.notes[key] && state.notes[key].trim());
     const isSel = drawerOpen && state.selectedVerse === item.v;
+    const isReadingMark = Boolean(
+      state.readingMark &&
+      Number(state.readingMark.book) === Number(ch.book) &&
+      Number(state.readingMark.chapter) === Number(ch.chapter) &&
+      Number(state.readingMark.verse) === Number(item.v)
+    );
     const litText = getLitText(item);
 
     return `
@@ -1146,14 +1176,20 @@ function renderReader() {
         data-verse="${item.v}"
         role="button"
         tabindex="0"
-        class="verse-item ${hl ? 'hl-' + hl : ''} ${isSel ? 'is-selected' : ''} -mx-3 px-3 py-2 cursor-pointer"
+        class="verse-item ${hl ? 'hl-' + hl : ''} ${isSel ? 'is-selected' : ''} ${isReadingMark ? 'verse-reading-mark' : ''} -mx-3 px-3 py-2 cursor-pointer"
       >
         <div class="flex items-start gap-3">
           <div class="pt-[0.45em] w-5 shrink-0 flex flex-col items-end select-none">
-            <span class="text-[11px] tabular-nums leading-none" style="color: ${isSel ? 'var(--accent)' : 'var(--ink-muted)'};">${item.v}</span>
+            <span class="text-[11px] tabular-nums leading-none" style="color: ${isReadingMark ? 'var(--chapter-nav-red)' : isSel ? 'var(--accent)' : 'var(--ink-muted)'}; font-weight: ${isReadingMark ? '700' : '400'};">${item.v}</span>
             ${item.hasDepth ? `<span class="depth-dot w-1 h-1 rounded-full mt-1.5 opacity-60" style="background: var(--accent);"></span>` : ''}
           </div>
           <div class="flex-1 min-w-0">
+            ${isReadingMark ? `
+              <div class="flex items-center justify-between gap-2 mb-2 pb-1.5" style="border-bottom: 1px dashed var(--line-strong);">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--chapter-nav-red);">● ${escapeHtml(t('readingMarkBadge'))}</span>
+                <button type="button" class="remove-mark-btn text-[11px] font-medium px-2 py-0.5 rounded transition-opacity hover:opacity-75" style="color: var(--chapter-nav-red); border: 1px solid var(--chapter-nav-red); background: var(--bg-surface);">${escapeHtml(t('removeMarkBtn'))}</button>
+              </div>
+            ` : ''}
             <!-- 1. Classic reading translation -->
             <p class="font-scripture leading-[1.78] m-0" style="font-size: ${state.fontSize}px; color: var(--ink-primary);">
               <span class="v-main">${escapeHtml(item[state.lang])}</span>
@@ -1188,15 +1224,45 @@ function renderReader() {
     });
   });
 
+  container.querySelectorAll('.remove-mark-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearReadingMark();
+    });
+  });
+
+  let pendingTapTimer = null;
+  let lastTapVerse = null;
+  let lastTapTime = 0;
   container.querySelectorAll('[data-verse]').forEach(el => {
-    const handleSelect = () => {
+    const handleOpen = () => {
       const vNum = Number(el.dataset.verse);
       updateLastRead(ch.book, ch.chapter, vNum);
       openVerseDrawer(vNum);
     };
-    el.addEventListener('click', handleSelect);
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.remove-mark-btn') || e.target.closest('.gr-word')) return;
+      const vNum = Number(el.dataset.verse);
+      const now = Date.now();
+      if (lastTapVerse === vNum && (now - lastTapTime) < 320) {
+        clearTimeout(pendingTapTimer);
+        pendingTapTimer = null;
+        lastTapVerse = null;
+        lastTapTime = 0;
+        try { window.getSelection && window.getSelection().removeAllRanges(); } catch (_) {}
+        toggleReadingMark(ch.book, ch.chapter, vNum);
+        return;
+      }
+      lastTapVerse = vNum;
+      lastTapTime = now;
+      clearTimeout(pendingTapTimer);
+      pendingTapTimer = setTimeout(() => {
+        pendingTapTimer = null;
+        handleOpen();
+      }, 240);
+    });
     el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelect(); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpen(); }
     });
   });
 
@@ -2013,6 +2079,42 @@ function renderBibleSlots() {
   if (addBtn) addBtn.addEventListener('click', openDonateModal);
 }
 
+function toggleReadingMark(book, chapter, verse) {
+  const cur = state.readingMark;
+  const same = cur && Number(cur.book) === Number(book) && Number(cur.chapter) === Number(chapter) && Number(cur.verse) === Number(verse);
+  if (same) {
+    state.readingMark = null;
+    saveState();
+    if (currentData) renderReader();
+    showToast(t('markRemovedToast'));
+  } else {
+    state.readingMark = { book: Number(book), chapter: Number(chapter), verse: Number(verse) };
+    updateLastRead(book, chapter, verse);
+    saveState();
+    if (currentData) renderReader();
+    showToast(t('markSetToast'));
+  }
+}
+
+function clearReadingMark() {
+  state.readingMark = null;
+  saveState();
+  if (currentData) renderReader();
+  showToast(t('markRemovedToast'));
+}
+
+function scrollToReadingMarkIfPresent() {
+  const rm = state.readingMark;
+  if (!rm || !currentData) return false;
+  if (Number(rm.book) !== Number(currentData.book) || Number(rm.chapter) !== Number(currentData.chapter)) return false;
+  const el = document.getElementById('verse-el-' + rm.verse);
+  if (!el) return false;
+  setTimeout(() => {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 80);
+  return true;
+}
+
 async function switchBibleSlot(idx) {
   if (idx === 2 && !state.bible3Unlocked) {
     openDonateModal();
@@ -2032,15 +2134,16 @@ async function switchBibleSlot(idx) {
   state.lang = (target.lang === 'en' || target.lang === 'ua' || target.lang === 'ru') ? target.lang : 'ru';
   state.theme = target.theme || 'parchment';
   state.fontSize = Number(target.fontSize || 19);
-  state.book = target.book || 43;
-  state.chapter = target.chapter || 1;
-  state.selectedVerse = target.verse || 1;
+  state.book = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.book) : (target.book || 43);
+  state.chapter = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.chapter) : (target.chapter || 1);
+  state.selectedVerse = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.verse) : (target.verse || 1);
   state.greekMode = target.greekMode === 'all' ? 'all' : 'off';
   state.preContextOpen = Boolean(target.preContextOpen);
   state.view = target.view || 'read';
   state.libraryTestament = target.libraryTestament || 'nt';
   state.librarySelectedBook = target.librarySelectedBook || state.book;
   state.lastRead = target.lastRead || null;
+  state.readingMark = target.readingMark || null;
 
   saveState();
   renderBibleSlots();
@@ -2051,8 +2154,10 @@ async function switchBibleSlot(idx) {
   await loadChapter(state.book, state.chapter, state.selectedVerse, true);
   if (state.view === 'library') renderLibrary();
   if (state.view === 'journal') renderJournal();
-  if (state.view === 'read' && targetScroll > 0) {
-    setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'instant' }), 70);
+  if (state.view === 'read') {
+    if (!scrollToReadingMarkIfPresent() && targetScroll > 0) {
+      setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'instant' }), 70);
+    }
   }
 }
 
@@ -2313,8 +2418,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   state.greekMode = activeSlotObj.greekMode === 'all' ? 'all' : 'off';
   state.preContextOpen = Boolean(activeSlotObj.preContextOpen);
   state.view = activeSlotObj.view || 'read';
+  state.readingMark = activeSlotObj.readingMark || null;
+  if (state.readingMark && state.view === 'read') {
+    state.book = Number(state.readingMark.book);
+    state.chapter = Number(state.readingMark.chapter);
+    state.selectedVerse = Number(state.readingMark.verse);
+  }
   renderBibleSlots();
   await loadChapter(state.book, state.chapter, state.selectedVerse, true);
+  if (state.view === 'read') scrollToReadingMarkIfPresent();
   if (state.view === 'library') renderLibrary();
   if (state.view === 'journal') renderJournal();
 })();
