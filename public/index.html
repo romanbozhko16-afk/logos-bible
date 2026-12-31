@@ -176,8 +176,29 @@
   <!-- Minimalist Sticky Top Bar -->
   <header class="sticky top-0 z-30 backdrop-blur-md line-b" style="background: color-mix(in srgb, var(--bg-page) 90%, transparent);">
     <div class="max-w-[920px] mx-auto px-4 sm:px-6 h-13 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
-      <!-- Left: Quiet Cross + Brand + Chapter Button -->
+      <!-- Left: Mobile Hamburger + Quiet Cross + Brand + Chapter Button -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <!-- Mobile 3-line Navigation Menu -->
+        <div class="relative md:hidden shrink-0">
+          <button id="mob-menu-btn" class="p-1 -ml-1 flex items-center justify-center hover:opacity-75 transition-opacity" style="color: var(--ink-primary);" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M4 7H20M4 12H20M4 17H20"/>
+            </svg>
+          </button>
+          <div id="mob-menu-popover" class="hidden absolute left-0 mt-3 w-48 py-2 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
+            <button data-nav="read" class="mob-nav-btn w-full text-left px-4 py-2.5 text-sm flex items-center justify-between hover:opacity-75 transition-opacity">
+              <span data-i18n="navRead">Чтение</span>
+            </button>
+            <button data-nav="library" class="mob-nav-btn w-full text-left px-4 py-2.5 text-sm flex items-center justify-between hover:opacity-75 transition-opacity">
+              <span data-i18n="navLibrary">Книги</span>
+            </button>
+            <button data-nav="journal" class="mob-nav-btn w-full text-left px-4 py-2.5 text-sm flex items-center justify-between hover:opacity-75 transition-opacity">
+              <span data-i18n="navJournal">Заметки</span>
+              <span id="mob-journal-count" class="text-xs tabular-nums opacity-60">0</span>
+            </button>
+          </div>
+        </div>
+
         <button id="brand-home-btn" class="flex items-center gap-1.5 shrink-0 focus:outline-none" title="ΛΟΓΟΣ">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="color: var(--accent);">
             <path d="M12 3V21M7 9H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
@@ -399,22 +420,9 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation (Minimal 3 icons) -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 line-t backdrop-blur-md" style="background: color-mix(in srgb, var(--bg-page) 94%, transparent); padding-bottom: env(safe-area-inset-bottom);">
-    <div class="grid grid-cols-3 h-13 py-1.5">
-      <button data-nav="read" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px]">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11C11.6 4 12 4.4 12 5V20C12 19.2 11.3 18.5 10.5 18.5H5.5C4.7 18.5 4 17.8 4 17V5.5Z"/><path d="M20 5.5C20 4.7 19.3 4 18.5 4H13C12.4 4 12 4.4 12 5V20C12 19.2 12.7 18.5 13.5 18.5H18.5C19.3 18.5 20 17.8 20 17V5.5Z"/></svg>
-        <span data-i18n="navRead">Чтение</span>
-      </button>
-      <button data-nav="library" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px]">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7H20M4 12H20M4 17H14" stroke-linecap="round"/></svg>
-        <span data-i18n="navLibrary">Книги</span>
-      </button>
-      <button data-nav="journal" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px]">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4H18V20L12 16.5L6 20V4Z" stroke-linejoin="round"/></svg>
-        <span class="flex items-center gap-1"><span data-i18n="navJournal">Заметки</span> <span id="mob-journal-count" class="tabular-nums opacity-60">0</span></span>
-      </button>
-    </div>
+  <!-- Bottom Independent Bible Tabs (Bible 1, Bible 2, + optional donation-unlocked Bible 3) -->
+  <nav id="bible-slots-bar" class="fixed bottom-0 inset-x-0 z-30 line-t backdrop-blur-md" style="background: color-mix(in srgb, var(--bg-page) 94%, transparent); padding-bottom: env(safe-area-inset-bottom);" aria-label="Bible tabs">
+    <div id="bible-slots-inner" class="max-w-[700px] mx-auto px-4 h-12 flex items-center justify-center gap-2"></div>
   </nav>
 
   <!-- Unified On-Demand Verse Study Drawer (Slide-Over Right on Desktop, Bottom Sheet on Mobile) -->
@@ -424,8 +432,45 @@
     </div>
   </div>
 
+  <!-- Calm Donation Modal for Bible 3 -->
+  <div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18, 15, 12, 0.38);">
+    <div class="w-full max-w-sm rounded-lg line-all p-6 fade-in" style="background: var(--bg-surface); box-shadow: 0 20px 50px rgba(0,0,0,0.18);">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <div class="text-[11px] uppercase tracking-[0.14em] mb-1" style="color: var(--accent);" data-i18n="donateEyebrow">Поддержать ΛΟΓΟΣ</div>
+          <h2 class="font-scripture text-2xl font-normal m-0" style="color: var(--ink-primary);" data-i18n="donateTitle">Открыть Bible 3</h2>
+        </div>
+        <button id="donate-close-btn" class="text-sm px-1.5 py-0.5 hover:opacity-70" style="color: var(--ink-muted);" aria-label="Close">✕</button>
+      </div>
+      <p class="text-sm leading-relaxed mb-5 m-0" style="color: var(--ink-secondary);" data-i18n="donateBody">
+        Две независимые Библии всегда бесплатны. Третью вкладку (максимум 3) можно открыть в благодарность за любой донат: хоть $1 или любую сумму по желанию.
+      </p>
+
+      <div class="grid grid-cols-4 gap-1.5 mb-3" id="donate-amounts">
+        <button data-donate-amt="1" class="donate-amt-btn py-2 rounded text-xs font-medium line-all transition-colors">$1</button>
+        <button data-donate-amt="3" class="donate-amt-btn py-2 rounded text-xs font-medium line-all transition-colors">$3</button>
+        <button data-donate-amt="5" class="donate-amt-btn py-2 rounded text-xs font-medium line-all transition-colors">$5</button>
+        <button data-donate-amt="custom" class="donate-amt-btn py-2 rounded text-xs font-medium line-all transition-colors" data-i18n="donateCustom">Своя</button>
+      </div>
+
+      <div id="donate-custom-wrap" class="hidden mb-4">
+        <div class="flex items-center gap-2 px-3 py-2 rounded line-all" style="background: var(--bg-page);">
+          <span class="text-sm" style="color: var(--ink-muted);">$</span>
+          <input id="donate-custom-input" type="number" min="1" step="1" placeholder="1" class="w-full bg-transparent text-sm focus:outline-none" style="color: var(--ink-primary);" />
+        </div>
+      </div>
+
+      <button id="donate-confirm-btn" class="w-full py-2.5 rounded text-xs font-medium tracking-wide transition-opacity hover:opacity-90 mt-1" style="background: var(--accent); color: var(--accent-ink);" data-i18n="donateConfirm">
+        Поддержать и открыть Bible 3
+      </button>
+      <p class="text-[11px] text-center mt-3 mb-0 leading-snug" style="color: var(--ink-muted);" data-i18n="donateFootnote">
+        Без подписок и автосписаний. Открывается навсегда.
+      </p>
+    </div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded text-xs opacity-0 pointer-events-none transition-opacity duration-200" style="background: var(--ink-primary); color: var(--bg-page);"></div>
+  <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded text-xs opacity-0 pointer-events-none transition-opacity duration-200" style="background: var(--ink-primary); color: var(--bg-page);"></div>
 
 </div>
 
@@ -528,7 +573,14 @@ const UI = {
     quizNextChapter: 'Следующая глава',
     modeToastTap: 'Греческий оригинал: по нажатию на стих',
     modeToastAll: 'Греческий оригинал: под каждым стихом',
-    modeToastOff: 'Режим чистого чтения'
+    modeToastOff: 'Режим чистого чтения',
+    donateEyebrow: 'Поддержать ΛΟΓΟΣ',
+    donateTitle: 'Открыть Bible 3',
+    donateBody: 'Две независимые Библии всегда бесплатны. Третью вкладку (максимум 3) можно открыть в благодарность за любой донат: хоть $1 или любую сумму по желанию.',
+    donateCustom: 'Своя',
+    donateConfirm: 'Поддержать и открыть Bible 3',
+    donateFootnote: 'Без подписок и автосписаний. Открывается навсегда.',
+    donateThanks: 'Спасибо за поддержку! Bible 3 открыта.'
   },
   ua: {
     navRead: 'Читання',
@@ -622,7 +674,14 @@ const UI = {
     quizNextChapter: 'Наступний розділ',
     modeToastTap: 'Грецький оригінал: по натисканню на вірш',
     modeToastAll: 'Грецький оригінал: під кожним віршем',
-    modeToastOff: 'Режим чистого читання'
+    modeToastOff: 'Режим чистого читання',
+    donateEyebrow: 'Підтримати ΛΟΓΟΣ',
+    donateTitle: 'Відкрити Bible 3',
+    donateBody: 'Дві незалежні Біблії завжди безкоштовні. Третю вкладку (максимум 3) можна відкрити на знак подяки за будь-який донат: хоч $1 або будь-яку суму за бажанням.',
+    donateCustom: 'Своя',
+    donateConfirm: 'Підтримати і відкрити Bible 3',
+    donateFootnote: 'Без підписок і автосписань. Відкривається назавжди.',
+    donateThanks: 'Дякуємо за підтримку! Bible 3 відкрито.'
   },
   en: {
     navRead: 'Read',
@@ -716,11 +775,24 @@ const UI = {
     quizNextChapter: 'Next chapter',
     modeToastTap: 'Greek original: reveal on verse tap',
     modeToastAll: 'Greek original: under every verse',
-    modeToastOff: 'Clean reading mode'
+    modeToastOff: 'Clean reading mode',
+    donateEyebrow: 'Support ΛΟΓΟΣ',
+    donateTitle: 'Unlock Bible 3',
+    donateBody: 'Two independent Bibles are always free. You can unlock a third tab (up to 3 max) as a thank-you for any donation, even $1 or whatever amount you choose.',
+    donateCustom: 'Custom',
+    donateConfirm: 'Support & unlock Bible 3',
+    donateFootnote: 'No subscriptions or recurring charges. Unlocked forever.',
+    donateThanks: 'Thank you for your support! Bible 3 is now open.'
   }
 };
 
 const STORAGE_KEY = 'logos_minimal_v3';
+
+const DEFAULT_SLOTS = [
+  { book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43 },
+  { book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20 },
+  { book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19 }
+];
 
 const defaultState = {
   lang: 'ru',
@@ -740,6 +812,9 @@ const defaultState = {
   librarySelectedBook: 43,
   journalFilter: 'all',
   lastRead: null,
+  activeSlot: 0,
+  bible3Unlocked: false,
+  slots: DEFAULT_SLOTS.map(s => ({ ...s })),
   highlights: {},
   bookmarks: [],
   notes: {},
@@ -750,13 +825,34 @@ const defaultState = {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...defaultState };
+    if (!raw) return { ...defaultState, slots: DEFAULT_SLOTS.map(s => ({ ...s })) };
     const p = JSON.parse(raw);
     const greekMode = p.greekMode === 'all' ? 'all' : 'off';
+    const slots = DEFAULT_SLOTS.map((def, i) => {
+      const saved = (Array.isArray(p.slots) && p.slots[i]) ? p.slots[i] : null;
+      if (saved) return { ...def, ...saved, greekMode: saved.greekMode === 'all' ? 'all' : 'off' };
+      if (i === 0 && p.book) {
+        return {
+          ...def,
+          book: p.book,
+          chapter: p.chapter || 1,
+          verse: p.selectedVerse || 1,
+          greekMode,
+          preContextOpen: Boolean(p.preContextOpen)
+        };
+      }
+      return { ...def };
+    });
+    const bible3Unlocked = Boolean(p.bible3Unlocked);
+    const maxSlot = bible3Unlocked ? 2 : 1;
+    const activeSlot = Math.max(0, Math.min(maxSlot, Number(p.activeSlot || 0)));
     return {
       ...defaultState,
       ...p,
       greekMode,
+      activeSlot,
+      bible3Unlocked,
+      slots,
       highlights: p.highlights || {},
       bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
       notes: p.notes || {},
@@ -764,7 +860,7 @@ function loadState() {
       quizProgress: p.quizProgress || {}
     };
   } catch (e) {
-    return { ...defaultState };
+    return { ...defaultState, slots: DEFAULT_SLOTS.map(s => ({ ...s })) };
   }
 }
 
@@ -775,9 +871,26 @@ let drawerOpen = false;
 let focusedGreekWord = null;
 let simplerBreakdownOpen = false;
 let deferredInstallPrompt = null;
+let selectedDonateAmt = '1';
 let quizSession = { key: '', qIndex: 0, answered: null, score: 0, finished: false };
 
+function snapshotActiveSlot() {
+  if (!Array.isArray(state.slots) || !state.slots[state.activeSlot]) return;
+  state.slots[state.activeSlot] = {
+    book: state.book,
+    chapter: state.chapter,
+    verse: state.selectedVerse,
+    scrollY: state.view === 'read' ? Math.round(window.scrollY || 0) : (state.slots[state.activeSlot].scrollY || 0),
+    greekMode: state.greekMode,
+    preContextOpen: state.preContextOpen,
+    view: state.view,
+    libraryTestament: state.libraryTestament,
+    librarySelectedBook: state.librarySelectedBook
+  };
+}
+
 function saveState() {
+  snapshotActiveSlot();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
@@ -1805,13 +1918,144 @@ function goNextChapter() {
   else if (currentData.book < 66) loadChapter(currentData.book + 1, 1, 1);
 }
 
-function initEvents() {
-  document.querySelectorAll('[data-nav]').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.nav));
+// ============================================================
+// INDEPENDENT BIBLE SLOTS (Bible 1, Bible 2, + Bible 3 via donation)
+// ============================================================
+function renderBibleSlots() {
+  const wrap = document.getElementById('bible-slots-inner');
+  if (!wrap) return;
+  const count = state.bible3Unlocked ? 3 : 2;
+  let html = '';
+
+  for (let i = 0; i < count; i++) {
+    const active = state.activeSlot === i;
+    html += `
+      <button
+        data-bible-slot="${i}"
+        class="flex-1 max-w-[160px] h-9 rounded text-xs tracking-wide transition-colors flex items-center justify-center gap-1.5"
+        style="background: ${active ? 'var(--bg-active)' : 'transparent'}; color: ${active ? 'var(--accent)' : 'var(--ink-muted)'}; font-weight: ${active ? '600' : '400'}; border: 1px solid ${active ? 'var(--accent)' : 'var(--line)'};"
+      >
+        <span>Bible ${i + 1}</span>
+      </button>
+    `;
+  }
+
+  if (!state.bible3Unlocked) {
+    html += `
+      <button
+        id="add-bible3-btn"
+        class="h-9 px-3.5 rounded text-xs transition-colors flex items-center justify-center gap-1 hover:opacity-80"
+        style="color: var(--ink-muted); border: 1px dashed var(--line-strong);"
+        title="Bible 3"
+      >
+        <span>+</span>
+        <span class="hidden sm:inline">Bible 3</span>
+      </button>
+    `;
+  }
+
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll('[data-bible-slot]').forEach(btn => {
+    btn.addEventListener('click', () => switchBibleSlot(Number(btn.dataset.bibleSlot)));
   });
-  document.getElementById('brand-home-btn').addEventListener('click', () => switchView('read'));
+
+  const addBtn = wrap.querySelector('#add-bible3-btn');
+  if (addBtn) addBtn.addEventListener('click', openDonateModal);
+}
+
+async function switchBibleSlot(idx) {
+  if (idx === 2 && !state.bible3Unlocked) {
+    openDonateModal();
+    return;
+  }
+  if (drawerOpen) closeVerseDrawer();
+
+  if (idx === state.activeSlot) {
+    if (state.view !== 'read') switchView('read');
+    return;
+  }
+
+  snapshotActiveSlot();
+  state.activeSlot = idx;
+  const target = state.slots[idx] || DEFAULT_SLOTS[idx];
+
+  state.book = target.book || 43;
+  state.chapter = target.chapter || 1;
+  state.selectedVerse = target.verse || 1;
+  state.greekMode = target.greekMode === 'all' ? 'all' : 'off';
+  state.preContextOpen = Boolean(target.preContextOpen);
+  state.view = target.view || 'read';
+  state.libraryTestament = target.libraryTestament || 'nt';
+  state.librarySelectedBook = target.librarySelectedBook || state.book;
+
+  saveState();
+  renderBibleSlots();
+  applyThemeAndLangUI();
+  renderViewsVisibility();
+
+  const targetScroll = Number(target.scrollY || 0);
+  await loadChapter(state.book, state.chapter, state.selectedVerse, true);
+  if (state.view === 'library') renderLibrary();
+  if (state.view === 'journal') renderJournal();
+  if (state.view === 'read' && targetScroll > 0) {
+    setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'instant' }), 70);
+  }
+}
+
+function updateDonateAmtUI() {
+  document.querySelectorAll('.donate-amt-btn').forEach(btn => {
+    const active = btn.dataset.donateAmt === selectedDonateAmt;
+    btn.style.background = active ? 'var(--bg-active)' : 'transparent';
+    btn.style.color = active ? 'var(--accent)' : 'var(--ink-secondary)';
+    btn.style.borderColor = active ? 'var(--accent)' : 'var(--line)';
+  });
+  const customWrap = document.getElementById('donate-custom-wrap');
+  if (customWrap) customWrap.classList.toggle('hidden', selectedDonateAmt !== 'custom');
+}
+
+function openDonateModal() {
+  const modal = document.getElementById('donate-modal');
+  if (!modal) return;
+  updateDonateAmtUI();
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDonateModal() {
+  const modal = document.getElementById('donate-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function initEvents() {
+  const mobMenuBtn = document.getElementById('mob-menu-btn');
+  const mobMenuPop = document.getElementById('mob-menu-popover');
+  const sBtn = document.getElementById('settings-btn');
+  const sPop = document.getElementById('settings-popover');
+
+  if (mobMenuBtn && mobMenuPop) {
+    mobMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sPop.classList.add('hidden');
+      mobMenuPop.classList.toggle('hidden');
+    });
+  }
+
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (mobMenuPop) mobMenuPop.classList.add('hidden');
+      switchView(btn.dataset.nav);
+    });
+  });
+  document.getElementById('brand-home-btn').addEventListener('click', () => {
+    if (mobMenuPop) mobMenuPop.classList.add('hidden');
+    switchView('read');
+  });
 
   const openLibrary = () => {
+    if (mobMenuPop) mobMenuPop.classList.add('hidden');
     const curBook = booksList.find(b => b.id === state.book);
     if (curBook) { state.libraryTestament = curBook.test; state.librarySelectedBook = curBook.id; }
     switchView('library');
@@ -1844,11 +2088,9 @@ function initEvents() {
 
   // Direct 1-click ΕΛΛ toggle (all 3 layers on / off)
   const gBtn = document.getElementById('toggle-parallel-btn');
-  const sBtn = document.getElementById('settings-btn');
-  const sPop = document.getElementById('settings-popover');
-
   gBtn.addEventListener('click', () => {
     sPop.classList.add('hidden');
+    if (mobMenuPop) mobMenuPop.classList.add('hidden');
     state.greekMode = state.greekMode === 'all' ? 'off' : 'all';
     saveState();
     applyThemeAndLangUI();
@@ -1858,15 +2100,19 @@ function initEvents() {
 
   sBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (mobMenuPop) mobMenuPop.classList.add('hidden');
     sPop.classList.toggle('hidden');
   });
 
   document.addEventListener('click', (e) => {
     if (!sPop.contains(e.target) && e.target !== sBtn) sPop.classList.add('hidden');
+    if (mobMenuPop && mobMenuBtn && !mobMenuPop.contains(e.target) && !mobMenuBtn.contains(e.target)) {
+      mobMenuPop.classList.add('hidden');
+    }
   });
 
   document.querySelectorAll('[data-set-theme]').forEach(btn => {
-    btn.addEventListener('click', () => { state.theme = btn.dataset.setTheme; saveState(); applyThemeAndLangUI(); });
+    btn.addEventListener('click', () => { state.theme = btn.dataset.setTheme; saveState(); applyThemeAndLangUI(); renderBibleSlots(); });
   });
 
   document.getElementById('font-dec-btn').addEventListener('click', () => {
@@ -1878,6 +2124,35 @@ function initEvents() {
   document.getElementById('font-reset-btn').addEventListener('click', () => {
     state.fontSize = 19; saveState(); applyThemeAndLangUI(); if (state.view === 'read') renderReader();
   });
+
+  // Donation modal events
+  const donateModal = document.getElementById('donate-modal');
+  const donateClose = document.getElementById('donate-close-btn');
+  const donateConfirm = document.getElementById('donate-confirm-btn');
+  if (donateClose) donateClose.addEventListener('click', closeDonateModal);
+  if (donateModal) {
+    donateModal.addEventListener('click', (e) => { if (e.target === donateModal) closeDonateModal(); });
+  }
+  document.querySelectorAll('.donate-amt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedDonateAmt = btn.dataset.donateAmt;
+      updateDonateAmtUI();
+      if (selectedDonateAmt === 'custom') {
+        const inp = document.getElementById('donate-custom-input');
+        if (inp) inp.focus();
+      }
+    });
+  });
+  if (donateConfirm) {
+    donateConfirm.addEventListener('click', () => {
+      state.bible3Unlocked = true;
+      saveState();
+      closeDonateModal();
+      renderBibleSlots();
+      showToast(t('donateThanks'));
+      switchBibleSlot(2);
+    });
+  }
 
   // PWA install prompt handler
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -1916,7 +2191,12 @@ function initEvents() {
   document.getElementById('verse-drawer').addEventListener('click', (e) => {
     if (e.target === document.getElementById('verse-drawer')) closeVerseDrawer();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerOpen) closeVerseDrawer(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (drawerOpen) closeVerseDrawer();
+      closeDonateModal();
+    }
+  });
 
   document.querySelectorAll('.jfilter-btn').forEach(btn => {
     btn.addEventListener('click', () => { state.journalFilter = btn.dataset.jfilter; saveState(); renderJournal(); });
@@ -1971,10 +2251,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 (async function bootstrap() {
   initEvents();
   await fetchBooks();
-  const startBook = (state.lastRead && state.lastRead.book) ? state.lastRead.book : state.book;
-  const startChapter = (state.lastRead && state.lastRead.chapter) ? state.lastRead.chapter : state.chapter;
-  const startVerse = (state.lastRead && state.lastRead.verse) ? state.lastRead.verse : state.selectedVerse;
-  await loadChapter(startBook, startChapter, startVerse, true);
+  const activeSlotObj = state.slots[state.activeSlot] || DEFAULT_SLOTS[0];
+  state.book = activeSlotObj.book || state.book;
+  state.chapter = activeSlotObj.chapter || state.chapter;
+  state.selectedVerse = activeSlotObj.verse || state.selectedVerse;
+  state.greekMode = activeSlotObj.greekMode === 'all' ? 'all' : 'off';
+  state.preContextOpen = Boolean(activeSlotObj.preContextOpen);
+  state.view = activeSlotObj.view || 'read';
+  renderBibleSlots();
+  await loadChapter(state.book, state.chapter, state.selectedVerse, true);
   if (state.view === 'library') renderLibrary();
   if (state.view === 'journal') renderJournal();
 })();
