@@ -368,9 +368,8 @@
           <button id="settings-btn" class="text-xs font-scripture px-1 py-0.5 opacity-60 hover:opacity-100 transition-opacity" style="color: var(--ink-muted);" aria-label="Settings">Aa</button>
           <div id="settings-popover" class="hidden absolute right-0 mt-3 w-60 p-4 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
             <div class="text-[11px] uppercase tracking-[0.12em] mb-2.5" style="color: var(--ink-muted);" data-i18n="themeLabel">Тема</div>
-            <div class="grid grid-cols-3 gap-1.5 mb-4">
+            <div class="grid grid-cols-2 gap-1.5 mb-4">
               <button data-set-theme="parchment" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #F3E8CE; color: #2A2218;" data-i18n="themeParchment">Бумага</button>
-              <button data-set-theme="ivory" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #FFFFFF; color: #141413;" data-i18n="themeIvory">Белая</button>
               <button data-set-theme="vespers" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #1F1E1C; color: #D1C9BC;" data-i18n="themeVespers">Ночь</button>
             </div>
             <div class="flex items-center justify-between mb-2">
@@ -1094,7 +1093,7 @@ function loadState() {
     const p = JSON.parse(raw);
     const greekMode = p.greekMode === 'all' ? 'all' : 'off';
     const fallbackLang = (p.lang === 'en' || p.lang === 'ua' || p.lang === 'ru') ? p.lang : 'ru';
-    const fallbackTheme = p.theme || 'parchment';
+    const fallbackTheme = (p.theme === 'vespers') ? 'vespers' : 'parchment';
     const fallbackFont = Number(p.fontSize || 19);
     const slots = DEFAULT_SLOTS.map((def, i) => {
       const saved = (Array.isArray(p.slots) && p.slots[i]) ? p.slots[i] : null;
@@ -1103,7 +1102,7 @@ function loadState() {
           ...def,
           ...saved,
           lang: (saved.lang === 'en' || saved.lang === 'ua' || saved.lang === 'ru') ? saved.lang : fallbackLang,
-          theme: saved.theme || fallbackTheme,
+          theme: (saved.theme === 'vespers' || saved.theme === 'parchment') ? saved.theme : fallbackTheme,
           fontSize: Number(saved.fontSize || fallbackFont),
           greekMode: saved.greekMode === 'all' ? 'all' : 'off',
           themeMode: Boolean(saved.themeMode),
@@ -1304,7 +1303,7 @@ function applyThemeAndLangUI() {
   document.getElementById('app-root').setAttribute('data-theme', state.theme);
   document.documentElement.lang = state.lang === 'ua' ? 'uk' : state.lang;
 
-  const themeColors = { parchment: '#F9F6F0', ivory: '#FFFFFF', vespers: '#141210' };
+  const themeColors = { parchment: '#F3E8CE', vespers: '#1F1E1C' };
   const metaTheme = document.getElementById('meta-theme-color');
   if (metaTheme) metaTheme.setAttribute('content', themeColors[state.theme] || '#F9F6F0');
 
@@ -2435,7 +2434,7 @@ async function switchBibleSlot(idx) {
   const target = state.slots[idx] || DEFAULT_SLOTS[idx];
 
   state.lang = (target.lang === 'en' || target.lang === 'ua' || target.lang === 'ru') ? target.lang : 'ru';
-  state.theme = target.theme || 'parchment';
+  state.theme = (target.theme === 'vespers') ? 'vespers' : 'parchment';
   state.fontSize = Number(target.fontSize || 19);
   state.book = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.book) : (target.book || 43);
   state.chapter = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.chapter) : (target.chapter || 1);
