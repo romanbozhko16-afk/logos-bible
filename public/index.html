@@ -323,8 +323,8 @@
       <!-- Scripture Verses (Calm, airy, unboxed typography) -->
       <article id="verses-container" class="space-y-4 mb-12" aria-label="Scripture text"></article>
 
-      <!-- Prev / Next Chapter Bar -->
-      <div class="flex items-center justify-between gap-3 py-5 mb-12 line-t line-b">
+      <!-- Prev / Next Chapter Bar (Visual divider between Scripture and study) -->
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-4 mb-12 rounded-xl" style="background: var(--bg-active); border: 1px solid var(--line-strong);">
         <button id="prev-chapter-btn" class="text-xs font-semibold hover:opacity-75 transition-opacity" style="color: var(--chapter-nav-red);">← <span data-i18n="prevChapter">Предыдущая</span></button>
         <button id="all-books-inline-btn" class="text-xs font-medium hover:opacity-70 transition-opacity" style="color: var(--accent);" data-i18n="allBooksLink">Все 66 книг</button>
         <button id="next-chapter-btn" class="text-xs font-semibold hover:opacity-75 transition-opacity" style="color: var(--chapter-nav-green);"><span data-i18n="nextChapter">Следующая</span> →</button>
