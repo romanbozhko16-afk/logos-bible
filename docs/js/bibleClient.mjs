@@ -21,18 +21,43 @@ function cleanText(t) {
 }
 
 async function fetchTransChapter(code, book, chapter) {
+  const storeKey = `logos_tr_v1_${code}_${book}_${chapter}`;
   try {
-    const res = await fetch(`https://bolls.life/get-text/${code}/${book}/${chapter}/`);
-    if (!res.ok) return new Map();
-    const arr = await res.json();
-    const map = new Map();
-    for (const item of arr) {
-      map.set(Number(item.verse), cleanText(item.text));
+    const cached = sessionStorage.getItem(storeKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      const map = new Map();
+      for (const [k, v] of parsed) map.set(Number(k), v);
+      return map;
     }
-    return map;
-  } catch (e) {
-    return new Map();
+  } catch (e) {}
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`https://bolls.life/get-text/${code}/${book}/${chapter}/`);
+      if (res.status === 429 && attempt === 0) {
+        await new Promise(r => setTimeout(r, 650));
+        continue;
+      }
+      if (!res.ok) return new Map();
+      const arr = await res.json();
+      const map = new Map();
+      for (const item of arr) {
+        map.set(Number(item.verse), cleanText(item.text));
+      }
+      try {
+        sessionStorage.setItem(storeKey, JSON.stringify(Array.from(map.entries())));
+      } catch (e) {}
+      return map;
+    } catch (e) {
+      if (attempt === 0) {
+        await new Promise(r => setTimeout(r, 400));
+        continue;
+      }
+      return new Map();
+    }
   }
+  return new Map();
 }
 
 export function getBooks() {
