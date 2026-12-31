@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ΛΟΓΟΣ · Библия</title>
+  <title>ΛΟΓΟΣ · Bible</title>
   <meta name="description" content="Библия с греческим оригиналом (Койне / Септуагинта), прямым переводом, объяснением глав и квизами на RU, UA и EN." />
   <meta name="theme-color" content="#F9F6F0" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -34,6 +34,7 @@
       --ok-ink: #2D5E3E;
       --err-bg: rgba(168, 76, 68, 0.09);
       --err-ink: #8E3730;
+      --chapter-nav-red: #B91C1C;
       --drawer-shadow: -12px 0 40px rgba(28, 22, 16, 0.08);
     }
 
@@ -57,6 +58,7 @@
       --ok-ink: #265838;
       --err-bg: rgba(176, 74, 66, 0.09);
       --err-ink: #8E312B;
+      --chapter-nav-red: #B91C1C;
       --drawer-shadow: -12px 0 40px rgba(0, 0, 0, 0.07);
     }
 
@@ -80,6 +82,7 @@
       --ok-ink: #9AD2A8;
       --err-bg: rgba(206, 108, 98, 0.14);
       --err-ink: #F0ABA4;
+      --chapter-nav-red: #F87171;
       --drawer-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
     }
 
@@ -313,9 +316,9 @@
 
       <!-- Prev / Next Chapter Bar -->
       <div class="flex items-center justify-between gap-3 py-5 mb-12 line-t line-b">
-        <button id="prev-chapter-btn" class="text-xs font-medium hover:opacity-70 transition-opacity" style="color: var(--ink-secondary);">← <span data-i18n="prevChapter">Предыдущая</span></button>
+        <button id="prev-chapter-btn" class="text-xs font-semibold hover:opacity-75 transition-opacity" style="color: var(--chapter-nav-red);">← <span data-i18n="prevChapter">Предыдущая</span></button>
         <button id="all-books-inline-btn" class="text-xs font-medium hover:opacity-70 transition-opacity" style="color: var(--accent);" data-i18n="allBooksLink">Все 66 книг</button>
-        <button id="next-chapter-btn" class="text-xs font-medium hover:opacity-70 transition-opacity" style="color: var(--ink-secondary);"><span data-i18n="nextChapter">Следующая</span> →</button>
+        <button id="next-chapter-btn" class="text-xs font-semibold hover:opacity-75 transition-opacity" style="color: var(--chapter-nav-red);"><span data-i18n="nextChapter">Следующая</span> →</button>
       </div>
 
       <!-- Post-Chapter Meaning (Clean editorial flow, no heavy boxes) -->
