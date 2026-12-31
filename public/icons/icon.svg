@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#F3E8CE"/>
-  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#8F6836" stroke-opacity="0.22" stroke-width="3"/>
-  <path d="M256 96V318M182 180H330" stroke="#8F6836" stroke-width="22" stroke-linecap="square"/>
-  <text x="256" y="408" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-size="40" letter-spacing="8" fill="#2A2218" font-weight="600">ENARCHE</text>
+  <rect width="512" height="512" rx="112" fill="#F9F6F0"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#8F6836" stroke-opacity="0.18" stroke-width="3"/>
+  <path d="M256 106V334M178 194H334" stroke="#8F6836" stroke-width="24" stroke-linecap="square"/>
+  <text x="256" y="420" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-size="44" letter-spacing="10" fill="#1C1917" font-weight="600">ΛΟΓΟΣ</text>
 </svg>
