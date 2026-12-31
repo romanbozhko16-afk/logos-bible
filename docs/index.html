@@ -210,6 +210,10 @@
               <span data-i18n="navJournal">Заметки</span>
               <span id="mob-journal-count" class="text-xs tabular-nums opacity-60">0</span>
             </button>
+            <button id="mob-install-btn" class="install-entry w-full text-left px-4 py-2.5 mt-1 pt-2.5 line-t text-sm flex items-center justify-between hover:opacity-75 transition-opacity" style="color: var(--accent);">
+              <span data-i18n="navInstall">Установить</span>
+              <span class="text-xs opacity-75">↓</span>
+            </button>
           </div>
         </div>
 
@@ -237,6 +241,7 @@
           <span data-i18n="navJournal">Заметки</span>
           <span id="desktop-journal-count" class="text-[11px] tabular-nums opacity-60">0</span>
         </button>
+        <button id="desktop-install-btn" class="install-entry hidden md:inline text-xs tracking-wide transition-opacity hover:opacity-75" style="color: var(--accent);" data-i18n="navInstall">Установить</button>
 
         <span class="hidden md:inline-block h-3.5 w-px" style="background: var(--line-strong);"></span>
 
@@ -483,9 +488,60 @@
       <button id="donate-confirm-btn" class="w-full py-2.5 rounded text-xs font-medium tracking-wide transition-opacity hover:opacity-90 mt-1" style="background: var(--accent); color: var(--accent-ink);" data-i18n="donateConfirm">
         Поддержать и открыть Bible 3
       </button>
+      <button id="donate-free-btn" class="w-full py-2 mt-2 rounded text-xs font-medium tracking-wide transition-opacity hover:opacity-80 line-all" style="color: var(--ink-secondary); background: transparent;" data-i18n="donateUnlockFree">
+        Открыть бесплатно
+      </button>
       <p class="text-[11px] text-center mt-3 mb-0 leading-snug" style="color: var(--ink-muted);" data-i18n="donateFootnote">
         Без подписок и автосписаний. Открывается навсегда.
       </p>
+    </div>
+  </div>
+
+  <!-- How to Install Modal (PWA) -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18, 15, 12, 0.38);">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-lg line-all p-6 fade-in" style="background: var(--bg-surface); box-shadow: 0 20px 50px rgba(0,0,0,0.18);">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <div class="text-[11px] uppercase tracking-[0.14em] mb-1" style="color: var(--accent);" data-i18n="installEyebrow">Web App · PWA</div>
+          <h2 class="font-scripture text-2xl font-normal m-0" style="color: var(--ink-primary);" data-i18n="installModalTitle">Как установить приложение</h2>
+        </div>
+        <button id="install-close-btn" class="text-sm px-1.5 py-0.5 hover:opacity-70" style="color: var(--ink-muted);" aria-label="Close">✕</button>
+      </div>
+      <p class="text-sm leading-relaxed mb-4 m-0" style="color: var(--ink-secondary);" data-i18n="installModalLead">
+        Пока ΛΟΓΟΣ готовится к выходу в App Store и Google Play, его можно добавить на экран «Домой»: оно будет открываться на весь экран со своей иконкой и работать офлайн.
+      </p>
+
+      <button id="install-native-btn" class="hidden w-full py-2.5 mb-4 rounded text-xs font-medium tracking-wide transition-opacity hover:opacity-90" style="background: var(--accent); color: var(--accent-ink);" data-i18n="installNativeBtn">
+        Установить сейчас
+      </button>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div id="install-card-ios" class="p-3.5 rounded-lg line-all" style="background: var(--bg-page);">
+          <div class="font-semibold mb-1.5" style="color: var(--ink-primary);" data-i18n="installIosTitle">iPhone / iPad (Safari)</div>
+          <ol class="list-decimal m-0 pl-4 space-y-1" style="color: var(--ink-secondary);">
+            <li data-i18n="installIos1">Открой сайт именно в браузере Safari.</li>
+            <li data-i18n="installIos2">Нажми кнопку «Поделиться» (квадрат со стрелкой вверх).</li>
+            <li data-i18n="installIos3">Выбери «На экран «Домой»» и нажми «Добавить».</li>
+          </ol>
+        </div>
+
+        <div id="install-card-android" class="p-3.5 rounded-lg line-all" style="background: var(--bg-page);">
+          <div class="font-semibold mb-1.5" style="color: var(--ink-primary);" data-i18n="installAndTitle">Android (Chrome)</div>
+          <ol class="list-decimal m-0 pl-4 space-y-1" style="color: var(--ink-secondary);">
+            <li data-i18n="installAnd1">Нажми на меню «⋮» в правом верхнем углу браузера.</li>
+            <li data-i18n="installAnd2">Выбери «Установить приложение» или «Добавить на главный экран».</li>
+          </ol>
+        </div>
+
+        <div id="install-card-desktop" class="p-3.5 rounded-lg line-all" style="background: var(--bg-page);">
+          <div class="font-semibold mb-1.5" style="color: var(--ink-primary);" data-i18n="installDeskTitle">Mac / Windows</div>
+          <p class="m-0" style="color: var(--ink-secondary);" data-i18n="installDesk1">В Safari на Mac: меню «Файл» → «Добавить в Dock». В Chrome или Edge: нажми иконку установки в адресной строке.</p>
+        </div>
+      </div>
+
+      <button id="install-done-btn" class="w-full py-2 mt-4 rounded text-xs font-medium line-all hover:opacity-80 transition-opacity" style="color: var(--ink-primary);" data-i18n="installCloseBtn">
+        Понятно
+      </button>
     </div>
   </div>
 
@@ -600,7 +656,24 @@ const UI = {
     donateCustom: 'Своя',
     donateConfirm: 'Поддержать и открыть Bible 3',
     donateFootnote: 'Без подписок и автосписаний. Открывается навсегда.',
-    donateThanks: 'Спасибо за поддержку! Bible 3 открыта.'
+    donateThanks: 'Спасибо за поддержку! Bible 3 открыта.',
+    donateUnlockFree: 'Открыть бесплатно',
+    donateFreeThanks: 'Bible 3 открыта бесплатно.',
+    navInstall: 'Установить',
+    installEyebrow: 'Web App · PWA',
+    installModalTitle: 'Как установить приложение',
+    installModalLead: 'Пока ΛΟΓΟΣ готовится к выходу в App Store и Google Play, его можно добавить на экран «Домой»: оно будет открываться на весь экран со своей иконкой и работать офлайн.',
+    installNativeBtn: 'Установить сейчас',
+    installIosTitle: 'iPhone / iPad (Safari)',
+    installIos1: 'Открой сайт именно в браузере Safari.',
+    installIos2: 'Нажми кнопку «Поделиться» (квадрат со стрелкой вверх).',
+    installIos3: 'Выбери «На экран «Домой»» и нажми «Добавить».',
+    installAndTitle: 'Android (Chrome)',
+    installAnd1: 'Нажми на меню «⋮» в правом верхнем углу браузера.',
+    installAnd2: 'Выбери «Установить приложение» или «Добавить на главный экран».',
+    installDeskTitle: 'Mac / Windows',
+    installDesk1: 'В Safari на Mac: меню «Файл» → «Добавить в Dock». В Chrome или Edge: нажми иконку установки в адресной строке.',
+    installCloseBtn: 'Понятно'
   },
   ua: {
     navRead: 'Читання',
@@ -705,7 +778,24 @@ const UI = {
     donateCustom: 'Своя',
     donateConfirm: 'Підтримати і відкрити Bible 3',
     donateFootnote: 'Без підписок і автосписань. Відкривається назавжди.',
-    donateThanks: 'Дякуємо за підтримку! Bible 3 відкрито.'
+    donateThanks: 'Дякуємо за підтримку! Bible 3 відкрито.',
+    donateUnlockFree: 'Відкрити безкоштовно',
+    donateFreeThanks: 'Bible 3 відкрито безкоштовно.',
+    navInstall: 'Встановити',
+    installEyebrow: 'Web App · PWA',
+    installModalTitle: 'Як встановити додаток',
+    installModalLead: 'Поки ΛΟΓΟΣ готується до виходу в App Store та Google Play, його можна додати на екран «Домой»: він відкриватиметься на весь екран зі своєю іконкою і працюватиме офлайн.',
+    installNativeBtn: 'Встановити зараз',
+    installIosTitle: 'iPhone / iPad (Safari)',
+    installIos1: 'Відкрий сайт саме в браузері Safari.',
+    installIos2: 'Натисни кнопку «Поділитися» (квадрат зі стрілкою вгору).',
+    installIos3: 'Вибери «На початковий екран» та натисни «Додати».',
+    installAndTitle: 'Android (Chrome)',
+    installAnd1: 'Натисни на меню «⋮» у правому верхньому куті браузера.',
+    installAnd2: 'Вибери «Встановити додаток» або «Додати на головний екран».',
+    installDeskTitle: 'Mac / Windows',
+    installDesk1: 'У Safari на Mac: меню «Файл» → «Додати в Dock». У Chrome або Edge: натисни іконку встановлення в адресному рядку.',
+    installCloseBtn: 'Зрозуміло'
   },
   en: {
     navRead: 'Read',
@@ -810,7 +900,24 @@ const UI = {
     donateCustom: 'Custom',
     donateConfirm: 'Support & unlock Bible 3',
     donateFootnote: 'No subscriptions or recurring charges. Unlocked forever.',
-    donateThanks: 'Thank you for your support! Bible 3 is now open.'
+    donateThanks: 'Thank you for your support! Bible 3 is now open.',
+    donateUnlockFree: 'Unlock for free',
+    donateFreeThanks: 'Bible 3 is now unlocked for free.',
+    navInstall: 'Install',
+    installEyebrow: 'Web App · PWA',
+    installModalTitle: 'How to install',
+    installModalLead: 'While ΛΟΓΟΣ prepares for the App Store and Google Play, you can add it to your Home Screen or Dock: it opens full screen with its own icon and works offline.',
+    installNativeBtn: 'Install now',
+    installIosTitle: 'iPhone / iPad (Safari)',
+    installIos1: 'Open this site in Safari.',
+    installIos2: 'Tap the Share button (square with an arrow pointing up).',
+    installIos3: 'Choose “Add to Home Screen” and tap “Add”.',
+    installAndTitle: 'Android (Chrome)',
+    installAnd1: 'Tap the “⋮” menu in the top-right corner of Chrome.',
+    installAnd2: 'Choose “Install app” or “Add to Home screen”.',
+    installDeskTitle: 'Mac / Windows',
+    installDesk1: 'In Safari on Mac: File → Add to Dock. In Chrome or Edge: click the install icon in the address bar.',
+    installCloseBtn: 'Got it'
   }
 };
 
@@ -2304,31 +2411,84 @@ function initEvents() {
       state.bible3Unlocked = true;
       saveState();
       closeDonateModal();
+      const im = document.getElementById('install-modal'); if (im) { im.classList.add('hidden'); document.body.style.overflow = ''; }
       renderBibleSlots();
       showToast(t('donateThanks'));
       switchBibleSlot(2);
     });
   }
+  const donateFree = document.getElementById('donate-free-btn');
+  if (donateFree) {
+    donateFree.addEventListener('click', () => {
+      state.bible3Unlocked = true;
+      saveState();
+      closeDonateModal();
+      renderBibleSlots();
+      showToast(t('donateFreeThanks'));
+      switchBibleSlot(2);
+    });
+  }
 
-  // PWA install prompt handler
+  // PWA install modal & standalone detection
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    document.querySelectorAll('.install-entry').forEach(el => el.classList.add('hidden'));
+  }
+
+  const installModal = document.getElementById('install-modal');
+  const installNativeBtn = document.getElementById('install-native-btn');
+  const openInstallModal = () => {
+    if (!installModal) return;
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const iosCard = document.getElementById('install-card-ios');
+    const andCard = document.getElementById('install-card-android');
+    const deskCard = document.getElementById('install-card-desktop');
+    [iosCard, andCard, deskCard].forEach(c => { if (c) c.style.borderColor = 'var(--line)'; });
+    if (isIOS && iosCard) iosCard.style.borderColor = 'var(--accent)';
+    else if (isAndroid && andCard) andCard.style.borderColor = 'var(--accent)';
+    else if (deskCard) deskCard.style.borderColor = 'var(--accent)';
+    if (installNativeBtn) installNativeBtn.classList.toggle('hidden', !deferredInstallPrompt);
+    const mobPop = document.getElementById('mob-menu-popover');
+    if (mobPop) mobPop.classList.add('hidden');
+    if (sPop) sPop.classList.add('hidden');
+    installModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  };
+  const closeInstallModal = () => {
+    if (!installModal) return;
+    installModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  };
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
+    if (installNativeBtn) installNativeBtn.classList.remove('hidden');
   });
 
-  const pwaBtn = document.getElementById('pwa-install-btn');
-  const pwaIosHint = document.getElementById('pwa-ios-hint');
-  if (pwaBtn) {
-    pwaBtn.addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        sPop.classList.add('hidden');
-      } else if (pwaIosHint) {
-        pwaIosHint.classList.toggle('hidden');
-      }
+  if (installNativeBtn) {
+    installNativeBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installNativeBtn.classList.add('hidden');
+      closeInstallModal();
     });
+  }
+
+  ['mob-install-btn', 'desktop-install-btn', 'pwa-install-btn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', openInstallModal);
+  });
+  ['install-close-btn', 'install-done-btn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', closeInstallModal);
+  });
+  if (installModal) {
+    installModal.addEventListener('click', (e) => { if (e.target === installModal) closeInstallModal(); });
   }
 
   document.getElementById('pre-context-toggle').addEventListener('click', () => {
