@@ -1,13 +1,13 @@
 {
-  "name": "ΛΟΓΟΣ · Bible & Greek Original",
-  "short_name": "ΛΟΓΟΣ",
+  "name": "Enarche: Plain Bible",
+  "short_name": "Enarche",
   "description": "Библия с греческим оригиналом (Койне и Септуагинта), прямым переводом, объяснением глав и квизами на RU, UA и EN.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F9F6F0",
-  "theme_color": "#F9F6F0",
+  "background_color": "#F3E8CE",
+  "theme_color": "#F3E8CE",
   "icons": [
     {
       "src": "./icons/icon-192.png",
