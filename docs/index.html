@@ -36,6 +36,24 @@
       --err-ink: #8E3730;
       --chapter-nav-red: #B91C1C;
       --chapter-nav-green: #15803D;
+      --tm-speech-bg: rgba(168, 62, 52, 0.075);
+      --tm-speech-bar: #A83E34;
+      --tm-speech-ink: #8E3028;
+      --tm-faith-bg: rgba(58, 108, 168, 0.085);
+      --tm-faith-bar: #3A6CA8;
+      --tm-faith-ink: #2B5385;
+      --tm-love-bg: rgba(176, 86, 108, 0.085);
+      --tm-love-bar: #B0566C;
+      --tm-love-ink: #8E3F53;
+      --tm-wisdom-bg: rgba(68, 128, 86, 0.085);
+      --tm-wisdom-bar: #448056;
+      --tm-wisdom-ink: #2E623F;
+      --tm-promise-bg: rgba(186, 134, 42, 0.10);
+      --tm-promise-bar: #BA862A;
+      --tm-promise-ink: #8C6118;
+      --tm-call-bg: rgba(126, 84, 148, 0.085);
+      --tm-call-bar: #7E5494;
+      --tm-call-ink: #613E75;
       --drawer-shadow: -12px 0 40px rgba(28, 22, 16, 0.08);
     }
 
@@ -61,6 +79,24 @@
       --err-ink: #8E312B;
       --chapter-nav-red: #B91C1C;
       --chapter-nav-green: #15803D;
+      --tm-speech-bg: rgba(168, 56, 48, 0.065);
+      --tm-speech-bar: #A83830;
+      --tm-speech-ink: #8A2C25;
+      --tm-faith-bg: rgba(48, 102, 168, 0.07);
+      --tm-faith-bar: #3066A8;
+      --tm-faith-ink: #244F85;
+      --tm-love-bg: rgba(176, 80, 104, 0.07);
+      --tm-love-bar: #B05068;
+      --tm-love-ink: #8A3A4E;
+      --tm-wisdom-bg: rgba(58, 122, 78, 0.07);
+      --tm-wisdom-bar: #3A7A4E;
+      --tm-wisdom-ink: #295C3A;
+      --tm-promise-bg: rgba(182, 130, 38, 0.085);
+      --tm-promise-bar: #B68226;
+      --tm-promise-ink: #875D14;
+      --tm-call-bg: rgba(122, 78, 146, 0.07);
+      --tm-call-bar: #7A4E92;
+      --tm-call-ink: #5D3970;
       --drawer-shadow: -12px 0 40px rgba(0, 0, 0, 0.07);
     }
 
@@ -86,6 +122,24 @@
       --err-ink: #F0ABA4;
       --chapter-nav-red: #F87171;
       --chapter-nav-green: #4ADE80;
+      --tm-speech-bg: rgba(224, 118, 106, 0.11);
+      --tm-speech-bar: #E0766A;
+      --tm-speech-ink: #F2ADA5;
+      --tm-faith-bg: rgba(114, 168, 224, 0.11);
+      --tm-faith-bar: #72A8E0;
+      --tm-faith-ink: #A6CEF2;
+      --tm-love-bg: rgba(220, 134, 156, 0.11);
+      --tm-love-bar: #DC869C;
+      --tm-love-ink: #F0B6C5;
+      --tm-wisdom-bg: rgba(122, 186, 142, 0.11);
+      --tm-wisdom-bar: #7ABA8E;
+      --tm-wisdom-ink: #AEE0BE;
+      --tm-promise-bg: rgba(222, 180, 96, 0.11);
+      --tm-promise-bar: #DEB460;
+      --tm-promise-ink: #F0D399;
+      --tm-call-bg: rgba(178, 136, 206, 0.11);
+      --tm-call-bar: #B288CE;
+      --tm-call-ink: #D4B8E8;
       --drawer-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
     }
 
@@ -116,7 +170,31 @@
       border-radius: 4px;
     }
     .verse-item:hover { background-color: var(--bg-hover); }
-    .verse-item { scroll-margin-top: 88px; }
+    .verse-item {
+      scroll-margin-top: 88px;
+      border-left: 2.5px solid transparent;
+      border-radius: 0 8px 8px 0;
+      transition: background-color 280ms ease, border-color 280ms ease, opacity 220ms ease;
+    }
+    .verse-item.tm-speech:not(.verse-reading-mark) { background: var(--tm-speech-bg); border-left-color: var(--tm-speech-bar); }
+    .verse-item.tm-speech .v-main { color: var(--tm-speech-ink); transition: color 260ms ease; }
+    .verse-item.tm-faith:not(.verse-reading-mark) { background: var(--tm-faith-bg); border-left-color: var(--tm-faith-bar); }
+    .verse-item.tm-love:not(.verse-reading-mark) { background: var(--tm-love-bg); border-left-color: var(--tm-love-bar); }
+    .verse-item.tm-wisdom:not(.verse-reading-mark) { background: var(--tm-wisdom-bg); border-left-color: var(--tm-wisdom-bar); }
+    .verse-item.tm-promise:not(.verse-reading-mark) { background: var(--tm-promise-bg); border-left-color: var(--tm-promise-bar); }
+    .verse-item.tm-call:not(.verse-reading-mark) { background: var(--tm-call-bg); border-left-color: var(--tm-call-bar); }
+    .tm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 4px;
+      opacity: 0.92;
+      transition: opacity 220ms ease;
+    }
     .verse-item.verse-reading-mark {
       border-left: 3px solid var(--chapter-nav-red) !important;
       background: var(--err-bg);
@@ -243,6 +321,18 @@
         </button>
         <button id="desktop-install-btn" class="install-entry hidden text-xs tracking-wide transition-opacity hover:opacity-75" style="color: var(--accent);" data-i18n="navInstall">Установить</button>
 
+        <!-- Direct 1-Click Themes & Words of Jesus/God Highlight Toggle -->
+        <button id="toggle-themes-btn" class="text-xs tracking-wide transition-colors flex items-center gap-1" title="Темы и слова Иисуса / Бога">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="5" cy="5" r="2.2" fill="var(--tm-speech-bar)"/>
+            <circle cx="11" cy="5" r="2.2" fill="var(--tm-faith-bar)"/>
+            <circle cx="5" cy="11" r="2.2" fill="var(--tm-wisdom-bar)"/>
+            <circle cx="11" cy="11" r="2.2" fill="var(--tm-promise-bar)"/>
+          </svg>
+          <span class="hidden sm:inline" data-i18n="themesBtn">Темы</span>
+          <span id="themes-dot" class="w-1.5 h-1.5 rounded-full inline-block"></span>
+        </button>
+
         <!-- Direct 1-Click Greek Original Toggle (all 3 layers on/off) -->
         <button id="toggle-parallel-btn" class="text-xs font-greek tracking-wide transition-colors flex items-center gap-1" title="Греческий оригинал и прямой перевод под стихами">
           <span>ΕΛΛ</span>
@@ -342,6 +432,11 @@
 
         <div id="pre-context-body" class="hidden mt-4 pt-3.5 line-t text-sm leading-[1.7] fade-in" style="color: var(--ink-secondary);"></div>
       </header>
+
+      <!-- Interactive Theme & Speech Legend (shown smoothly when Themes mode is ON) -->
+      <div id="theme-legend-bar" class="hidden mb-6 pb-4 line-b fade-in">
+        <div id="theme-legend-chips" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
 
       <!-- One-time subtle hint (disappears forever after user's first verse tap) -->
       <p id="tap-hint" class="text-xs mb-6 m-0" style="color: var(--ink-muted);" data-i18n="tapHint">
@@ -567,6 +662,7 @@
 
 <script type="module">
 import { getBooks, getChapter, searchBible, lookupGreekWord, isRichGreekWord, getBookName } from './js/bibleClient.mjs';
+import { getVerseTheme, THEME_META, THEME_ORDER } from './data/verseThemes.mjs';
 const UI = {
   ru: {
     navRead: 'Чтение',
@@ -688,7 +784,11 @@ const UI = {
     installAnd2: 'Выбери «Установить приложение» или «Добавить на главный экран».',
     installDeskTitle: 'Mac / Windows',
     installDesk1: 'В Safari на Mac: меню «Файл» → «Добавить в Dock». В Chrome или Edge: нажми иконку установки в адресной строке.',
-    installCloseBtn: 'Понятно'
+    installCloseBtn: 'Понятно',
+    themesBtn: 'Темы',
+    themesAll: 'Все темы',
+    themesOnToast: 'Подсветка тем и слов Бога включена',
+    themesOffToast: 'Подсветка тем выключена'
   },
   ua: {
     navRead: 'Читання',
@@ -810,7 +910,11 @@ const UI = {
     installAnd2: 'Вибери «Встановити додаток» або «Додати на головний екран».',
     installDeskTitle: 'Mac / Windows',
     installDesk1: 'У Safari на Mac: меню «Файл» → «Додати в Dock». У Chrome або Edge: натисни іконку встановлення в адресному рядку.',
-    installCloseBtn: 'Зрозуміло'
+    installCloseBtn: 'Зрозуміло',
+    themesBtn: 'Теми',
+    themesAll: 'Усі теми',
+    themesOnToast: 'Підсвітка тем і слів Бога увімкнена',
+    themesOffToast: 'Підсвітка тем вимкнена'
   },
   en: {
     navRead: 'Read',
@@ -932,16 +1036,20 @@ const UI = {
     installAnd2: 'Choose “Install app” or “Add to Home screen”.',
     installDeskTitle: 'Mac / Windows',
     installDesk1: 'In Safari on Mac: File → Add to Dock. In Chrome or Edge: click the install icon in the address bar.',
-    installCloseBtn: 'Got it'
+    installCloseBtn: 'Got it',
+    themesBtn: 'Themes',
+    themesAll: 'All themes',
+    themesOnToast: 'Theme & Words of God highlights on',
+    themesOffToast: 'Theme highlights off'
   }
 };
 
 const STORAGE_KEY = 'logos_minimal_v3';
 
 const DEFAULT_SLOTS = [
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43, lastRead: null, readingMark: null },
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20, lastRead: null, readingMark: null },
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19, lastRead: null, readingMark: null }
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43, lastRead: null, readingMark: null, themeMode: false, themeFilter: '' },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20, lastRead: null, readingMark: null, themeMode: false, themeFilter: '' },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19, lastRead: null, readingMark: null, themeMode: false, themeFilter: '' }
 ];
 
 const defaultState = {
@@ -956,6 +1064,8 @@ const defaultState = {
   selectedWordIdx: 0,
   drawerTab: 'original', // 'original' | 'meaning' | 'note'
   greekMode: 'off', // 'off' | 'all'
+  themeMode: false,
+  themeFilter: '',
   preContextOpen: false,
   hasTappedVerse: false,
   libraryTestament: 'nt',
@@ -992,6 +1102,8 @@ function loadState() {
           theme: saved.theme || fallbackTheme,
           fontSize: Number(saved.fontSize || fallbackFont),
           greekMode: saved.greekMode === 'all' ? 'all' : 'off',
+          themeMode: Boolean(saved.themeMode),
+          themeFilter: saved.themeFilter || '',
           lastRead: saved.lastRead || (i === 0 ? (p.lastRead || null) : null),
           readingMark: saved.readingMark || null
         };
@@ -1026,6 +1138,8 @@ function loadState() {
       chapter: cur.chapter,
       selectedVerse: cur.verse,
       greekMode: cur.greekMode,
+      themeMode: Boolean(cur.themeMode),
+      themeFilter: cur.themeFilter || '',
       preContextOpen: Boolean(cur.preContextOpen),
       view: cur.view || 'read',
       libraryTestament: cur.libraryTestament || 'nt',
@@ -1067,6 +1181,8 @@ function snapshotActiveSlot() {
     verse: state.selectedVerse,
     scrollY: state.view === 'read' ? Math.round(window.scrollY || 0) : (state.slots[state.activeSlot].scrollY || 0),
     greekMode: state.greekMode,
+    themeMode: Boolean(state.themeMode),
+    themeFilter: state.themeFilter || '',
     preContextOpen: state.preContextOpen,
     view: state.view,
     libraryTestament: state.libraryTestament,
@@ -1226,6 +1342,14 @@ function applyThemeAndLangUI() {
   pDot.style.background = isOn ? 'var(--accent)' : 'var(--line-strong)';
   pDot.style.border = 'none';
 
+  const tBtn = document.getElementById('toggle-themes-btn');
+  const tDot = document.getElementById('themes-dot');
+  if (tBtn && tDot) {
+    const tOn = Boolean(state.themeMode);
+    tBtn.style.color = tOn ? 'var(--ink-primary)' : 'var(--ink-muted)';
+    tDot.style.background = tOn ? 'var(--accent)' : 'var(--line-strong)';
+  }
+
   document.querySelectorAll('.theme-opt').forEach(btn => {
     btn.style.outline = btn.dataset.setTheme === state.theme ? '1.5px solid var(--accent)' : 'none';
   });
@@ -1274,6 +1398,50 @@ function renderReader() {
   if (nextTopBtn) { nextTopBtn.disabled = isLast;  nextTopBtn.style.opacity = isLast ? '0.3' : '1'; }
 
   const showAllLayers = state.greekMode === 'all';
+  const showThemes = Boolean(state.themeMode);
+  const activeFilter = state.themeFilter || '';
+  const verseThemeMap = new Map();
+  const themeCounts = {};
+  if (showThemes) {
+    for (const item of ch.verses) {
+      const tid = getVerseTheme(ch.book, ch.chapter, item, state.lang);
+      if (tid) {
+        verseThemeMap.set(item.v, tid);
+        themeCounts[tid] = (themeCounts[tid] || 0) + 1;
+      }
+    }
+  }
+
+  const legendBar = document.getElementById('theme-legend-bar');
+  const legendChips = document.getElementById('theme-legend-chips');
+  if (legendBar && legendChips) {
+    if (!showThemes) {
+      legendBar.classList.add('hidden');
+    } else {
+      legendBar.classList.remove('hidden');
+      const present = THEME_ORDER.filter(id => themeCounts[id] > 0);
+      const listToShow = present.length ? present : THEME_ORDER;
+      const allActive = !activeFilter;
+      let chipsHtml = `<button type="button" data-tm-filter="" class="tm-filter-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all" style="background: ${allActive ? 'var(--bg-active)' : 'transparent'}; color: ${allActive ? 'var(--ink-primary)' : 'var(--ink-muted)'}; border: 1px solid ${allActive ? 'var(--line-strong)' : 'var(--line)'};">${escapeHtml(t('themesAll'))}</button>`;
+      for (const id of listToShow) {
+        const meta = THEME_META[id];
+        const label = meta[state.lang] || meta.ru;
+        const cnt = themeCounts[id] || 0;
+        const isAct = activeFilter === id;
+        chipsHtml += `<button type="button" data-tm-filter="${id}" class="tm-filter-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all" style="background: ${isAct ? `var(--tm-${id}-bg)` : 'transparent'}; color: ${isAct ? `var(--tm-${id}-ink)` : 'var(--ink-secondary)'}; border: 1px solid ${isAct ? `var(--tm-${id}-bar)` : 'var(--line)'}; opacity: ${cnt === 0 ? '0.45' : '1'};"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--tm-${id}-bar);"></span><span>${escapeHtml(label)}</span>${cnt > 0 ? `<span class="opacity-60 tabular-nums">${cnt}</span>` : ''}</button>`;
+      }
+      legendChips.innerHTML = chipsHtml;
+      legendChips.querySelectorAll('.tm-filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.tmFilter || '';
+          state.themeFilter = (state.themeFilter === val) ? '' : val;
+          saveState();
+          renderReader();
+        });
+      });
+    }
+  }
+
   const container = document.getElementById('verses-container');
   container.innerHTML = ch.verses.map(item => {
     const key = vKey(ch.book, ch.chapter, item.v);
@@ -1288,6 +1456,12 @@ function renderReader() {
       Number(state.readingMark.verse) === Number(item.v)
     );
     const litText = getLitText(item);
+    const rawThemeId = showThemes ? (verseThemeMap.get(item.v) || '') : '';
+    const appliedThemeId = (rawThemeId && (!activeFilter || activeFilter === rawThemeId)) ? rawThemeId : '';
+    const appliedThemeMeta = appliedThemeId ? THEME_META[appliedThemeId] : null;
+    const appliedThemeLabel = appliedThemeMeta
+      ? (state.lang === 'en' ? appliedThemeMeta.shortEn : state.lang === 'ua' ? appliedThemeMeta.shortUa : appliedThemeMeta.shortRu)
+      : '';
 
     return `
       <div
@@ -1295,7 +1469,7 @@ function renderReader() {
         data-verse="${item.v}"
         role="button"
         tabindex="0"
-        class="verse-item ${hl ? 'hl-' + hl : ''} ${isSel ? 'is-selected' : ''} ${isReadingMark ? 'verse-reading-mark' : ''} -mx-3 px-3 py-2 cursor-pointer"
+        class="verse-item ${hl ? 'hl-' + hl : ''} ${appliedThemeId && !hl ? 'tm-' + appliedThemeId : ''} ${isSel ? 'is-selected' : ''} ${isReadingMark ? 'verse-reading-mark' : ''} -mx-3 px-3 py-2 cursor-pointer"
       >
         <div class="flex items-start gap-3">
           <div class="pt-[0.45em] w-5 shrink-0 flex flex-col items-end select-none">
@@ -1307,6 +1481,12 @@ function renderReader() {
               <div class="flex items-center justify-between gap-2 mb-2 pb-1.5" style="border-bottom: 1px dashed var(--line-strong);">
                 <span class="text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--chapter-nav-red);">● ${escapeHtml(t('readingMarkBadge'))}</span>
                 <button type="button" class="remove-mark-btn text-[11px] font-medium px-2 py-0.5 rounded transition-opacity hover:opacity-75" style="color: var(--chapter-nav-red); border: 1px solid var(--chapter-nav-red); background: var(--bg-surface);">${escapeHtml(t('removeMarkBtn'))}</button>
+              </div>
+            ` : ''}
+            ${appliedThemeId ? `
+              <div class="tm-pill" style="color: var(--tm-${appliedThemeId}-ink);">
+                <span class="w-1.5 h-1.5 rounded-full" style="background: var(--tm-${appliedThemeId}-bar);"></span>
+                <span>${escapeHtml(appliedThemeLabel)}</span>
               </div>
             ` : ''}
             <!-- 1. Classic reading translation -->
@@ -2257,6 +2437,8 @@ async function switchBibleSlot(idx) {
   state.chapter = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.chapter) : (target.chapter || 1);
   state.selectedVerse = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.verse) : (target.verse || 1);
   state.greekMode = target.greekMode === 'all' ? 'all' : 'off';
+  state.themeMode = Boolean(target.themeMode);
+  state.themeFilter = target.themeFilter || '';
   state.preContextOpen = Boolean(target.preContextOpen);
   state.view = target.view || 'read';
   state.libraryTestament = target.libraryTestament || 'nt';
@@ -2376,6 +2558,22 @@ function initEvents() {
       if (drawerOpen) renderDrawer();
     });
   });
+
+  // Direct 1-click Themes & Words of Jesus/God toggle
+  const themesBtn = document.getElementById('toggle-themes-btn');
+  if (themesBtn) {
+    themesBtn.addEventListener('click', () => {
+      sPop.classList.add('hidden');
+      if (mobMenuPop) mobMenuPop.classList.add('hidden');
+      if (langMenuPop) langMenuPop.classList.add('hidden');
+      state.themeMode = !state.themeMode;
+      if (!state.themeMode) state.themeFilter = '';
+      saveState();
+      applyThemeAndLangUI();
+      if (state.view === 'read') renderReader();
+      showToast(state.themeMode ? t('themesOnToast') : t('themesOffToast'));
+    });
+  }
 
   // Direct 1-click ΕΛΛ toggle (all 3 layers on / off)
   const gBtn = document.getElementById('toggle-parallel-btn');
@@ -2605,6 +2803,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   state.chapter = activeSlotObj.chapter || state.chapter;
   state.selectedVerse = activeSlotObj.verse || state.selectedVerse;
   state.greekMode = activeSlotObj.greekMode === 'all' ? 'all' : 'off';
+  state.themeMode = Boolean(activeSlotObj.themeMode);
+  state.themeFilter = activeSlotObj.themeFilter || '';
   state.preContextOpen = Boolean(activeSlotObj.preContextOpen);
   state.view = activeSlotObj.view || 'read';
   state.readingMark = activeSlotObj.readingMark || null;

@@ -2,7 +2,7 @@
 // Network-first for app shell so updates propagate immediately, with offline fallback.
 // Stale-while-revalidate / cache-first for visited bolls.life Scripture chapters.
 
-const SHELL_CACHE = 'logos-shell-v6';
+const SHELL_CACHE = 'logos-shell-v7';
 const API_CACHE = 'logos-scripture-v3';
 
 const APP_SHELL = [
@@ -18,7 +18,8 @@ const APP_SHELL = [
   './data/curated.mjs',
   './data/johnCurated.mjs',
   './data/wisdomCurated.mjs',
-  './data/greekLexicon.mjs'
+  './data/greekLexicon.mjs',
+  './data/verseThemes.mjs'
 ];
 
 self.addEventListener('install', (event) => {
