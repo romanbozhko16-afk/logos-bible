@@ -2,7 +2,7 @@
 // Network-first for app shell so updates propagate immediately, with offline fallback.
 // Stale-while-revalidate / cache-first for visited bolls.life Scripture chapters.
 
-const SHELL_CACHE = 'logos-shell-v2';
+const SHELL_CACHE = 'logos-shell-v3';
 const API_CACHE = 'logos-scripture-v2';
 
 const APP_SHELL = [
@@ -17,6 +17,7 @@ const APP_SHELL = [
   './data/books.mjs',
   './data/curated.mjs',
   './data/johnCurated.mjs',
+  './data/wisdomCurated.mjs',
   './data/greekLexicon.mjs'
 ];
 

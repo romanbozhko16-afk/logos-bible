@@ -1,6 +1,7 @@
 import { BOOKS } from '../data/books.mjs';
 import { CURATED_CHAPTERS } from '../data/curated.mjs';
 import { JOHN_CURATED } from '../data/johnCurated.mjs';
+import { WISDOM_CURATED, SCRIPTURE_ECHOES, CHAPTER_REFLECTIONS } from '../data/wisdomCurated.mjs';
 import {
   extractGreekWords,
   transliterateGreek,
@@ -103,7 +104,12 @@ const JOHN_ALL_CH = Array.from({ length: 21 }, (_, i) => i + 1);
 export function getBooks() {
   return BOOKS.map(b => ({
     ...b,
-    curatedChapters: b.id === 43 ? JOHN_ALL_CH : b.id === 46 ? [13] : b.id === 40 ? [5] : []
+    curatedChapters:
+      b.id === 43 ? JOHN_ALL_CH :
+      b.id === 19 ? [1, 23, 91] :
+      b.id === 20 ? [1, 3] :
+      b.id === 46 ? [13] :
+      b.id === 40 ? [5] : []
   }));
 }
 
@@ -263,6 +269,8 @@ export async function getChapter(bookId, chapterNum, lang = 'ru') {
 
   const curated = CURATED_MAP[baseKey] || null;
   const johnCh = (bookId === 43 && JOHN_CURATED[safeCh]) ? JOHN_CURATED[safeCh] : null;
+  const wisdomCh = WISDOM_CURATED[baseKey] || null;
+  const extraCh = johnCh || wisdomCh;
   const curatedVerseMap = new Map();
   if (curated) {
     for (const cv of curated.verses) curatedVerseMap.set(cv.v, cv);
@@ -276,18 +284,32 @@ export async function getChapter(bookId, chapterNum, lang = 'ru') {
 
   const chapterGreekTerms = [];
   const seenStrong = new Set();
+  let dynamicDepthCount = 0;
+  const hasExplicitCuratedVerses = Boolean(
+    (curated && curated.verses && curated.verses.length) ||
+    (extraCh && extraCh.keyVerses && Object.keys(extraCh.keyVerses).length)
+  );
 
   const verses = verseNums.map(vNum => {
     const cv = curatedVerseMap.get(vNum);
-    const kv = (johnCh && johnCh.keyVerses && johnCh.keyVerses[vNum]) ? johnCh.keyVerses[vNum] : null;
+    const kv = (extraCh && extraCh.keyVerses && extraCh.keyVerses[vNum]) ? extraCh.keyVerses[vNum] : null;
     const gr = (cv && cv.gr) ? cv.gr : (grMap.get(vNum) || '');
     const words = (cv && cv.words && cv.words.length) ? cv.words : extractGreekWords(gr, 5);
+    const echoes = SCRIPTURE_ECHOES[`${bookId}:${safeCh}:${vNum}`] || [];
 
+    let introducedNewTerm = false;
     for (const w of words) {
       if (w.strong && !seenStrong.has(w.strong)) {
         seenStrong.add(w.strong);
         chapterGreekTerms.push({ ...w, firstVerse: vNum });
+        introducedNewTerm = true;
       }
+    }
+
+    let hasDepth = Boolean(kv || echoes.length > 0 || (cv && cv.words && cv.words.length >= 2));
+    if (!hasDepth && !hasExplicitCuratedVerses && introducedNewTerm && dynamicDepthCount < 5) {
+      hasDepth = true;
+      dynamicDepthCount += 1;
     }
 
     const primTxt = primMap.get(vNum) || (cv && cv[lang]) || '';
@@ -320,7 +342,7 @@ export async function getChapter(bookId, chapterNum, lang = 'ru') {
         : `Rendered directly from the Greek text: "${en_lit}" Notice how the literal wording sharpens the standard translation above.`
     };
 
-    const context = (cv && cv.context) ? cv.context : (kv && kv.context) ? kv.context : (johnCh && johnCh.intro) ? johnCh.intro : {
+    const context = (cv && cv.context) ? cv.context : (kv && kv.context) ? kv.context : (extraCh && extraCh.intro) ? extraCh.intro : {
       ru: `${bookObj.ru}, глава ${safeCh}. ${bookObj.intro.ru}`,
       ua: `${bookObj.ua}, розділ ${safeCh}. ${bookObj.intro.ua}`,
       en: `${bookObj.en}, chapter ${safeCh}. ${bookObj.intro.en}`
@@ -330,14 +352,21 @@ export async function getChapter(bookId, chapterNum, lang = 'ru') {
       v: vNum,
       ru, ru_lit, ua, ua_lit, en, en_lit,
       gr, translit, words, plain, context,
+      echoes,
+      hasDepth,
       isCurated: Boolean(cv || kv)
     };
   });
 
   const cleanSubtitle = (s) => String(s || '').replace(/\s*\((стихи|вірші|vv\.)[^)]*\)/gi, '');
-  const activeCurated = curated || johnCh;
+  const activeCurated = curated || extraCh;
   const summary = activeCurated ? activeCurated.summary : buildDynamicSummary(bookObj, safeCh, verses, chapterGreekTerms);
   const quiz = activeCurated ? activeCurated.quiz : buildDynamicQuiz(bookObj, safeCh, verses, chapterGreekTerms);
+  const reflection = (activeCurated && activeCurated.reflection) || CHAPTER_REFLECTIONS[baseKey] || {
+    ru: `Какая одна мысль или стих из ${bookObj.ru} ${safeCh} откликнулись тебе сегодня сильнее всего, и как это может отразиться в одном твоём поступке?`,
+    ua: `Яка одна думка чи вірш із ${bookObj.ua} ${safeCh} відгукнулися тобі сьогодні найбільше, і як це може проявитися в одному твоєму вчинку?`,
+    en: `Which single line from ${bookObj.en} ${safeCh} stood out most to you today, and how might you carry it into one ordinary moment?`
+  };
 
   const payload = {
     book: bookId,
@@ -367,6 +396,7 @@ export async function getChapter(bookId, chapterNum, lang = 'ru') {
     intro: activeCurated ? activeCurated.intro : bookObj.intro,
     verses,
     summary,
+    reflection,
     quiz
   };
 

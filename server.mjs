@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { BOOKS } from './data/books.mjs';
 import { CURATED_CHAPTERS } from './data/curated.mjs';
 import { JOHN_CURATED } from './data/johnCurated.mjs';
+import { WISDOM_CURATED, SCRIPTURE_ECHOES, CHAPTER_REFLECTIONS } from './data/wisdomCurated.mjs';
 import { extractGreekWords, transliterateGreek, GREEK_LEXICON } from './data/greekLexicon.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -221,18 +222,34 @@ function getChapterPayload(bookId, chapterNum) {
   const chapterGreekTerms = [];
   const seenStrong = new Set();
   const johnCh = (bookId === 43 && JOHN_CURATED[safeCh]) ? JOHN_CURATED[safeCh] : null;
+  const wisdomCh = WISDOM_CURATED[`${bookId}:${safeCh}`] || null;
+  const extraCh = johnCh || wisdomCh;
+  let dynamicDepthCount = 0;
+  const hasExplicitCuratedVerses = Boolean(
+    (curated && curated.verses && curated.verses.length) ||
+    (extraCh && extraCh.keyVerses && Object.keys(extraCh.keyVerses).length)
+  );
 
   const verses = rawVerses.map(row => {
     const cv = curatedVerseMap.get(row.verse);
-    const kv = (johnCh && johnCh.keyVerses && johnCh.keyVerses[row.verse]) ? johnCh.keyVerses[row.verse] : null;
+    const kv = (extraCh && extraCh.keyVerses && extraCh.keyVerses[row.verse]) ? extraCh.keyVerses[row.verse] : null;
     const gr = (cv && cv.gr) ? cv.gr : (row.greek || '');
     const words = (cv && cv.words && cv.words.length) ? cv.words : extractGreekWords(gr, 5);
+    const echoes = SCRIPTURE_ECHOES[`${bookId}:${safeCh}:${row.verse}`] || [];
 
+    let introducedNewTerm = false;
     for (const w of words) {
       if (w.strong && !seenStrong.has(w.strong)) {
         seenStrong.add(w.strong);
         chapterGreekTerms.push({ ...w, firstVerse: row.verse });
+        introducedNewTerm = true;
       }
+    }
+
+    let hasDepth = Boolean(kv || echoes.length > 0 || (cv && cv.words && cv.words.length >= 2));
+    if (!hasDepth && !hasExplicitCuratedVerses && introducedNewTerm && dynamicDepthCount < 5) {
+      hasDepth = true;
+      dynamicDepthCount += 1;
     }
 
     const ru = row.synod || (cv && cv.ru) || '';
@@ -262,7 +279,7 @@ function getChapterPayload(bookId, chapterNum) {
         : `Rendered directly from the Greek text: "${en_lit}" Notice how the literal wording sharpens the standard translation above.`
     };
 
-    const context = (cv && cv.context) ? cv.context : (kv && kv.context) ? kv.context : (johnCh && johnCh.intro) ? johnCh.intro : {
+    const context = (cv && cv.context) ? cv.context : (kv && kv.context) ? kv.context : (extraCh && extraCh.intro) ? extraCh.intro : {
       ru: `${bookObj.ru}, глава ${safeCh}. ${bookObj.intro.ru}`,
       ua: `${bookObj.ua}, розділ ${safeCh}. ${bookObj.intro.ua}`,
       en: `${bookObj.en}, chapter ${safeCh}. ${bookObj.intro.en}`
@@ -278,14 +295,21 @@ function getChapterPayload(bookId, chapterNum) {
       words,
       plain,
       context,
+      echoes,
+      hasDepth,
       isCurated: Boolean(cv || kv)
     };
   });
 
   const isOT = bookObj.test === 'ot';
-  const activeCurated = curated || johnCh;
+  const activeCurated = curated || extraCh;
   const summary = activeCurated ? activeCurated.summary : buildDynamicSummary(bookObj, safeCh, verses, chapterGreekTerms);
   const quiz = activeCurated ? activeCurated.quiz : buildDynamicQuiz(bookObj, safeCh, verses, chapterGreekTerms);
+  const reflection = (activeCurated && activeCurated.reflection) || CHAPTER_REFLECTIONS[`${bookId}:${safeCh}`] || {
+    ru: `Какая одна мысль или стих из ${bookObj.ru} ${safeCh} откликнулись тебе сегодня сильнее всего, и как это может отразиться в одном твоём поступке?`,
+    ua: `Яка одна думка чи вірш із ${bookObj.ua} ${safeCh} відгукнулися тобі сьогодні найбільше, і як це може проявитися в одному твоєму вчинку?`,
+    en: `Which single line from ${bookObj.en} ${safeCh} stood out most to you today, and how might you carry it into one ordinary moment?`
+  };
 
   const cleanSubtitle = (s) => String(s || '').replace(/\s*\((стихи|вірші|vv\.)[^)]*\)/gi, '');
 
@@ -325,6 +349,7 @@ function getChapterPayload(bookId, chapterNum) {
     intro: activeCurated ? activeCurated.intro : bookObj.intro,
     verses,
     summary,
+    reflection,
     quiz
   };
 }
@@ -349,7 +374,12 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/books') {
     const payload = BOOKS.map(b => ({
       ...b,
-      curatedChapters: b.id === 43 ? JOHN_ALL_CH : b.id === 46 ? [13] : b.id === 40 ? [5] : []
+      curatedChapters:
+        b.id === 43 ? JOHN_ALL_CH :
+        b.id === 19 ? [1, 23, 91] :
+        b.id === 20 ? [1, 3] :
+        b.id === 46 ? [13] :
+        b.id === 40 ? [5] : []
     }));
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
     res.end(JSON.stringify(payload));

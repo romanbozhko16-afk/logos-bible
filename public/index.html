@@ -258,11 +258,10 @@
     <!-- VIEW 1: PURE BOOK READER -->
     <section id="view-read" class="fade-in">
 
-      <!-- Chapter Opening (Starts immediately, zero clutter above it) -->
+      <!-- Chapter Opening (Starts immediately, pure book feel) -->
       <header class="mb-8 pb-6 line-b">
-        <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="mb-3">
           <span id="chapter-eyebrow" class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--accent);">Новый Завет · Койне</span>
-          <span id="chapter-meta-badge" class="text-xs tabular-nums" style="color: var(--ink-muted);">...</span>
         </div>
 
         <h1 id="chapter-title" class="font-scripture text-3xl sm:text-[38px] font-normal tracking-tight leading-[1.16] mb-2 m-0" style="color: var(--ink-primary);">Загрузка...</h1>
@@ -283,9 +282,9 @@
         <div id="pre-context-body" class="hidden mt-4 pt-3.5 line-t text-sm leading-[1.7] fade-in" style="color: var(--ink-secondary);"></div>
       </header>
 
-      <!-- Subtle one-line hint -->
-      <p class="text-xs mb-6 m-0" style="color: var(--ink-muted);" data-i18n="tapHint">
-        Нажми на любой стих, чтобы открыть разбор греческих слов, объяснение и заметки.
+      <!-- One-time subtle hint (disappears forever after user's first verse tap) -->
+      <p id="tap-hint" class="text-xs mb-6 m-0" style="color: var(--ink-muted);" data-i18n="tapHint">
+        Нажми на любой стих для разбора, греческого оригинала и заметок. Точкой отмечены стихи с особой глубиной.
       </p>
 
       <!-- Scripture Verses (Calm, airy, unboxed typography) -->
@@ -312,6 +311,12 @@
             <span id="summary-greek-term" class="font-greek text-sm" style="color: var(--accent);"></span>
           </div>
           <p id="summary-greek-note" class="text-sm leading-relaxed m-0" style="color: var(--ink-secondary);"></p>
+        </div>
+
+        <!-- Quiet 1-line life reflection question -->
+        <div class="mt-7 pt-6 line-t">
+          <div class="text-[11px] uppercase tracking-[0.14em] mb-2" style="color: var(--ink-muted);" data-i18n="reflectionLabel">Подумать сегодня</div>
+          <p id="summary-reflection" class="font-scripture italic text-base leading-[1.7] m-0" style="color: var(--ink-primary);"></p>
         </div>
       </section>
 
@@ -459,10 +464,12 @@ const UI = {
     backupImported: 'Заметки и закладки восстановлены',
     backupError: 'Не удалось прочитать файл резервной копии',
     beforeReading: 'Контекст перед чтением',
-    tapHint: 'Нажми на любой стих, чтобы раскрыть греческий оригинал, или тапни по греческому слову.',
+    tapHint: 'Нажми на любой стих для разбора, греческого оригинала и заметок. Точкой отмечены стихи с особой глубиной.',
     studyVerseLink: 'Разобрать стих · Смысл · Заметка',
     tapWordHint: 'Нажми на любое греческое слово для перевода и произношения',
     alsoInBible: 'Где ещё встречается это слово',
+    echoLabel: 'Эхо Писания · Отсылка',
+    reflectionLabel: 'Подумать сегодня',
     simplerBtn: 'Объяснить этот стих ещё проще',
     simplerHide: 'Свернуть пошаговый разбор',
     classicVsDirect: 'Сравнение классического и прямого перевода',
@@ -551,10 +558,12 @@ const UI = {
     backupImported: 'Нотатки та закладки відновлено',
     backupError: 'Не вдалося прочитати файл копії',
     beforeReading: 'Контекст перед читанням',
-    tapHint: 'Натисни на будь-який вірш, щоб розкрити грецький оригінал, або тапни по грецькому слову.',
+    tapHint: 'Натисни на будь-який вірш для розбору, грецького оригіналу та нотаток. Крапкою позначено вірші з особливою глибиною.',
     studyVerseLink: 'Розібрати вірш · Сенс · Нотатка',
     tapWordHint: 'Натисни на будь-яке грецьке слово для перекладу та вимови',
     alsoInBible: 'Де ще зустрічається це слово',
+    echoLabel: 'Відлуння Писання · Посилання',
+    reflectionLabel: 'Подумати сьогодні',
     simplerBtn: 'Пояснити цей вірш ще простіше',
     simplerHide: 'Згорнути покроковий розбір',
     classicVsDirect: 'Порівняння класичного і прямого перекладу',
@@ -643,10 +652,12 @@ const UI = {
     backupImported: 'Notes and bookmarks restored',
     backupError: 'Could not read backup file',
     beforeReading: 'Before reading context',
-    tapHint: 'Tap any verse to reveal the Greek original, or tap any Greek word for its meaning.',
+    tapHint: 'Tap any verse for Greek word study, plain meaning, and notes. A dot marks verses with deeper Greek insight.',
     studyVerseLink: 'Study verse · Meaning · Note',
     tapWordHint: 'Tap any Greek word to inspect pronunciation and meaning',
     alsoInBible: 'Where else this word shines',
+    echoLabel: 'Scripture Echo · Cross-reference',
+    reflectionLabel: 'Reflect today',
     simplerBtn: 'Break this verse down simply',
     simplerHide: 'Hide step-by-step breakdown',
     classicVsDirect: 'Standard vs. direct Greek wording',
@@ -724,6 +735,7 @@ const defaultState = {
   drawerTab: 'original', // 'original' | 'meaning' | 'note'
   greekMode: 'off', // 'off' | 'all'
   preContextOpen: false,
+  hasTappedVerse: false,
   libraryTestament: 'nt',
   librarySelectedBook: 43,
   journalFilter: 'all',
@@ -936,9 +948,11 @@ function renderReader() {
 
   document.getElementById('header-chapter-label').textContent = ch.refShort[state.lang];
   document.getElementById('chapter-eyebrow').textContent = ch.eyebrow[state.lang];
-  document.getElementById('chapter-meta-badge').textContent = `${ch.verses.length} ${t('versesCount')} · ${ch.readMinutes} ${t('minRead')}`;
   document.getElementById('chapter-title').textContent = ch.title[state.lang];
   document.getElementById('chapter-subtitle').textContent = ch.subtitle[state.lang];
+
+  const tapHintEl = document.getElementById('tap-hint');
+  if (tapHintEl) tapHintEl.classList.toggle('hidden', Boolean(state.hasTappedVerse));
 
   document.getElementById('pre-context-body').textContent = ch.intro[state.lang];
   document.getElementById('pre-context-body').classList.toggle('hidden', !state.preContextOpen);
@@ -973,7 +987,10 @@ function renderReader() {
         class="verse-item ${hl ? 'hl-' + hl : ''} ${isSel ? 'is-selected' : ''} -mx-3 px-3 py-2 cursor-pointer"
       >
         <div class="flex items-start gap-3">
-          <span class="text-[11px] tabular-nums pt-[0.45em] w-5 shrink-0 text-right select-none" style="color: ${isSel ? 'var(--accent)' : 'var(--ink-muted)'};">${item.v}</span>
+          <div class="pt-[0.45em] w-5 shrink-0 flex flex-col items-end select-none">
+            <span class="text-[11px] tabular-nums leading-none" style="color: ${isSel ? 'var(--accent)' : 'var(--ink-muted)'};">${item.v}</span>
+            ${item.hasDepth ? `<span class="depth-dot w-1 h-1 rounded-full mt-1.5 opacity-60" style="background: var(--accent);"></span>` : ''}
+          </div>
           <div class="flex-1 min-w-0">
             <!-- 1. Classic reading translation -->
             <p class="font-scripture leading-[1.78] m-0" style="font-size: ${state.fontSize}px; color: var(--ink-primary);">
@@ -1021,7 +1038,7 @@ function renderReader() {
     });
   });
 
-  // Summary
+  // Summary + quiet 1-line life reflection
   const sum = ch.summary[state.lang];
   document.getElementById('summary-heading').textContent = sum.heading;
   document.getElementById('summary-lead').textContent = sum.lead;
@@ -1037,6 +1054,11 @@ function renderReader() {
   document.getElementById('summary-greek-term').textContent = sum.greekTerm;
   document.getElementById('summary-greek-note').textContent = sum.greekNote;
 
+  const reflEl = document.getElementById('summary-reflection');
+  if (reflEl && ch.reflection) {
+    reflEl.textContent = ch.reflection[state.lang] || ch.reflection.ru || '';
+  }
+
   renderQuiz();
 }
 
@@ -1048,6 +1070,11 @@ function openVerseDrawer(vNum, opts = {}) {
   state.expandedVerse = vNum;
   state.selectedWordIdx = 0;
   simplerBreakdownOpen = false;
+  if (!state.hasTappedVerse) {
+    state.hasTappedVerse = true;
+    const tapHintEl = document.getElementById('tap-hint');
+    if (tapHintEl) tapHintEl.classList.add('hidden');
+  }
   if (opts.tab) state.drawerTab = opts.tab;
 
   const vObj = currentData && currentData.verses.find(x => x.v === vNum);
@@ -1196,12 +1223,34 @@ function renderDrawer() {
       </div>
     `;
   } else if (state.drawerTab === 'meaning') {
+    const echoes = Array.isArray(vObj.echoes) ? vObj.echoes : [];
     tabBody = `
       <div class="space-y-5 fade-in">
         <div>
           <div class="text-[11px] uppercase tracking-[0.12em] mb-2" style="color: var(--accent);">${escapeHtml(t('plainMeaning'))}</div>
           <p class="text-[15px] leading-[1.75] m-0" style="color: var(--ink-primary);">${escapeHtml(vObj.plain[state.lang])}</p>
         </div>
+
+        ${echoes.length ? `
+          <div class="pt-4 line-t">
+            <div class="text-[11px] uppercase tracking-[0.12em] mb-2.5" style="color: var(--accent);">${escapeHtml(t('echoLabel'))}</div>
+            <div class="space-y-3">
+              ${echoes.map(ec => {
+                const [bId, cNum, vNum] = ec.ref;
+                const refLbl = `${getBookName(bId, state.lang)} ${cNum}:${vNum}`;
+                return `
+                  <div class="pl-3.5 py-0.5" style="border-left: 2px solid var(--accent);">
+                    <button data-ref-jump="${bId}:${cNum}:${vNum}" class="text-xs font-medium hover:opacity-75 transition-opacity mb-1 inline-flex items-center gap-1" style="color: var(--accent);">
+                      <span>${escapeHtml(refLbl)}</span>
+                      <span>→</span>
+                    </button>
+                    <p class="text-sm leading-relaxed m-0" style="color: var(--ink-secondary);">${escapeHtml(ec.note[state.lang] || ec.note.ru)}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         <div class="pt-4 line-t">
           <button id="toggle-simpler-btn" class="text-xs font-medium hover:opacity-75 transition-opacity flex items-center gap-1.5" style="color: var(--accent);">
