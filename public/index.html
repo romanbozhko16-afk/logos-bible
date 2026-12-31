@@ -230,16 +230,16 @@
           </div>
         </div>
 
-        <!-- Clean Frameless Language Selector -->
+        <!-- Clean Frameless Language Selector (EN / UA / RU) -->
         <div class="flex items-center gap-1.5 text-xs" role="group" aria-label="Language">
-          <button data-lang="ru" class="lang-btn transition-opacity">RU</button>
-          <button data-lang="ua" class="lang-btn transition-opacity">UA</button>
           <button data-lang="en" class="lang-btn transition-opacity">EN</button>
+          <button data-lang="ua" class="lang-btn transition-opacity">UA</button>
+          <button data-lang="ru" class="lang-btn transition-opacity">RU</button>
         </div>
 
-        <!-- Typography / Theme Popover -->
+        <!-- Typography / Theme Popover (quieter than language buttons) -->
         <div class="relative">
-          <button id="settings-btn" class="text-sm font-scripture px-1 py-0.5 hover:opacity-75 transition-opacity" style="color: var(--ink-primary);" aria-label="Settings">Aa</button>
+          <button id="settings-btn" class="text-xs font-scripture px-1 py-0.5 opacity-60 hover:opacity-100 transition-opacity" style="color: var(--ink-muted);" aria-label="Settings">Aa</button>
           <div id="settings-popover" class="hidden absolute right-0 mt-3 w-60 p-4 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
             <div class="text-[11px] uppercase tracking-[0.12em] mb-2.5" style="color: var(--ink-muted);" data-i18n="themeLabel">Тема</div>
             <div class="grid grid-cols-3 gap-1.5 mb-4">
@@ -287,10 +287,10 @@
         <h1 id="chapter-title" class="font-scripture text-3xl sm:text-[38px] font-normal tracking-tight leading-[1.16] mb-2 m-0" style="color: var(--ink-primary);">Загрузка...</h1>
         <p id="chapter-subtitle" class="font-scripture italic text-base sm:text-lg m-0" style="color: var(--ink-secondary);"></p>
 
-        <!-- Quiet collapsible 15-sec Context & Status (closed by default so text begins immediately) -->
+        <!-- Quiet collapsible Context & Status (closed by default so text begins immediately) -->
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
           <button id="pre-context-toggle" class="inline-flex items-center gap-1.5 text-xs font-medium hover:opacity-75 transition-opacity" style="color: var(--accent);">
-            <span data-i18n="beforeReading">Контекст перед чтением (15 сек)</span>
+            <span data-i18n="beforeReading">Контекст перед чтением</span>
             <svg id="pre-context-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" class="transition-transform duration-200">
               <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -370,9 +370,10 @@
       <div id="search-results-panel" class="hidden mb-8 divide-y" style="border-color: var(--line);"></div>
 
       <div id="library-main-browser">
-        <div class="flex items-center gap-5 mb-6 line-b pb-2.5 text-sm">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mb-6 line-b pb-2.5 text-sm">
           <button data-testament="nt" class="test-tab-btn pb-1 transition-colors" data-i18n="ntTab">Новый Завет (27)</button>
           <button data-testament="ot" class="test-tab-btn pb-1 transition-colors" data-i18n="otTab">Ветхий Завет (39)</button>
+          <button data-testament="wisdom" class="test-tab-btn pb-1 transition-colors" data-i18n="wisdomTab">Притчи и Псалмы</button>
         </div>
 
         <!-- Selected Book Chapter Grid (top when chosen, crisp and spacious) -->
@@ -476,7 +477,7 @@ const UI = {
     backupExported: 'Резервная копия сохранена',
     backupImported: 'Заметки и закладки восстановлены',
     backupError: 'Не удалось прочитать файл резервной копии',
-    beforeReading: 'Контекст перед чтением (15 сек)',
+    beforeReading: 'Контекст перед чтением',
     tapHint: 'Нажми на любой стих, чтобы раскрыть греческий оригинал, или тапни по греческому слову.',
     studyVerseLink: 'Разобрать стих · Смысл · Заметка',
     tapWordHint: 'Нажми на любое греческое слово для перевода и произношения',
@@ -494,6 +495,7 @@ const UI = {
     libraryTitle: 'Выбор книги и главы',
     ntTab: 'Новый Завет (27)',
     otTab: 'Ветхий Завет (39)',
+    wisdomTab: 'Притчи и Псалмы',
     journalEyebrow: 'Личный дневник',
     journalTitle: 'Закладки и заметки',
     filterAll: 'Всё',
@@ -567,7 +569,7 @@ const UI = {
     backupExported: 'Резервну копію збережено',
     backupImported: 'Нотатки та закладки відновлено',
     backupError: 'Не вдалося прочитати файл копії',
-    beforeReading: 'Контекст перед читанням (15 сек)',
+    beforeReading: 'Контекст перед читанням',
     tapHint: 'Натисни на будь-який вірш, щоб розкрити грецький оригінал, або тапни по грецькому слову.',
     studyVerseLink: 'Розібрати вірш · Сенс · Нотатка',
     tapWordHint: 'Натисни на будь-яке грецьке слово для перекладу та вимови',
@@ -585,6 +587,7 @@ const UI = {
     libraryTitle: 'Вибір книги та розділу',
     ntTab: 'Новий Заповіт (27)',
     otTab: 'Старий Заповіт (39)',
+    wisdomTab: 'Притчі та Псалми',
     journalEyebrow: 'Особистий щоденник',
     journalTitle: 'Закладки та нотатки',
     filterAll: 'Усе',
@@ -658,7 +661,7 @@ const UI = {
     backupExported: 'Backup file downloaded',
     backupImported: 'Notes and bookmarks restored',
     backupError: 'Could not read backup file',
-    beforeReading: 'Before reading context (15 sec)',
+    beforeReading: 'Before reading context',
     tapHint: 'Tap any verse to reveal the Greek original, or tap any Greek word for its meaning.',
     studyVerseLink: 'Study verse · Meaning · Note',
     tapWordHint: 'Tap any Greek word to inspect pronunciation and meaning',
@@ -676,6 +679,7 @@ const UI = {
     libraryTitle: 'Choose a book & chapter',
     ntTab: 'New Testament (27)',
     otTab: 'Old Testament (39)',
+    wisdomTab: 'Proverbs & Psalms',
     journalEyebrow: 'Personal journal',
     journalTitle: 'Bookmarks & notes',
     filterAll: 'All',
@@ -1577,7 +1581,9 @@ function renderLibrary() {
     btn.style.borderBottom = active ? '1.5px solid var(--accent)' : '1.5px solid transparent';
   });
 
-  const filtered = booksList.filter(b => b.test === state.libraryTestament);
+  const filtered = state.libraryTestament === 'wisdom'
+    ? [20, 19].map(id => booksList.find(b => b.id === id)).filter(Boolean)
+    : booksList.filter(b => b.test === state.libraryTestament);
   if (!filtered.some(b => b.id === state.librarySelectedBook)) {
     state.librarySelectedBook = filtered[0] ? filtered[0].id : 43;
   }
