@@ -257,7 +257,7 @@ export async function getChapter(bookId, chapterNum, lang = 'ru') {
   const pairCodes = lang === 'ua'
     ? ['UBIO', 'UTT']
     : lang === 'en'
-      ? ['KJV', 'YLT']
+      ? ['NASB', 'YLT']
       : ['SYNOD', 'BTI'];
 
   // Fetch only 3 lightweight endpoints (primary + direct + Greek) to avoid API rate limits
@@ -405,7 +405,7 @@ export async function getChapter(bookId, chapterNum, lang = 'ru') {
 }
 
 export async function searchBible(query, lang = 'ru') {
-  const code = lang === 'ua' ? 'UBIO' : lang === 'en' ? 'KJV' : 'SYNOD';
+  const code = lang === 'ua' ? 'UBIO' : lang === 'en' ? 'NASB' : 'SYNOD';
   try {
     const res = await fetch(`https://bolls.life/v2/find/${code}?search=${encodeURIComponent(query)}&limit=35`);
     if (!res.ok) return [];
