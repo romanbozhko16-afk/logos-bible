@@ -789,9 +789,9 @@ const UI = {
 const STORAGE_KEY = 'logos_minimal_v3';
 
 const DEFAULT_SLOTS = [
-  { book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43 },
-  { book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20 },
-  { book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19 }
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43 },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20 },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19 }
 ];
 
 const defaultState = {
@@ -828,12 +828,27 @@ function loadState() {
     if (!raw) return { ...defaultState, slots: DEFAULT_SLOTS.map(s => ({ ...s })) };
     const p = JSON.parse(raw);
     const greekMode = p.greekMode === 'all' ? 'all' : 'off';
+    const fallbackLang = (p.lang === 'en' || p.lang === 'ua' || p.lang === 'ru') ? p.lang : 'ru';
+    const fallbackTheme = p.theme || 'parchment';
+    const fallbackFont = Number(p.fontSize || 19);
     const slots = DEFAULT_SLOTS.map((def, i) => {
       const saved = (Array.isArray(p.slots) && p.slots[i]) ? p.slots[i] : null;
-      if (saved) return { ...def, ...saved, greekMode: saved.greekMode === 'all' ? 'all' : 'off' };
+      if (saved) {
+        return {
+          ...def,
+          ...saved,
+          lang: (saved.lang === 'en' || saved.lang === 'ua' || saved.lang === 'ru') ? saved.lang : fallbackLang,
+          theme: saved.theme || fallbackTheme,
+          fontSize: Number(saved.fontSize || fallbackFont),
+          greekMode: saved.greekMode === 'all' ? 'all' : 'off'
+        };
+      }
       if (i === 0 && p.book) {
         return {
           ...def,
+          lang: fallbackLang,
+          theme: fallbackTheme,
+          fontSize: fallbackFont,
           book: p.book,
           chapter: p.chapter || 1,
           verse: p.selectedVerse || 1,
@@ -841,15 +856,26 @@ function loadState() {
           preContextOpen: Boolean(p.preContextOpen)
         };
       }
-      return { ...def };
+      return { ...def, lang: fallbackLang, theme: fallbackTheme, fontSize: fallbackFont };
     });
     const bible3Unlocked = Boolean(p.bible3Unlocked);
     const maxSlot = bible3Unlocked ? 2 : 1;
     const activeSlot = Math.max(0, Math.min(maxSlot, Number(p.activeSlot || 0)));
+    const cur = slots[activeSlot] || slots[0];
     return {
       ...defaultState,
       ...p,
-      greekMode,
+      lang: cur.lang,
+      theme: cur.theme,
+      fontSize: cur.fontSize,
+      book: cur.book,
+      chapter: cur.chapter,
+      selectedVerse: cur.verse,
+      greekMode: cur.greekMode,
+      preContextOpen: Boolean(cur.preContextOpen),
+      view: cur.view || 'read',
+      libraryTestament: cur.libraryTestament || 'nt',
+      librarySelectedBook: cur.librarySelectedBook || cur.book,
       activeSlot,
       bible3Unlocked,
       slots,
@@ -877,6 +903,9 @@ let quizSession = { key: '', qIndex: 0, answered: null, score: 0, finished: fals
 function snapshotActiveSlot() {
   if (!Array.isArray(state.slots) || !state.slots[state.activeSlot]) return;
   state.slots[state.activeSlot] = {
+    lang: state.lang,
+    theme: state.theme,
+    fontSize: state.fontSize,
     book: state.book,
     chapter: state.chapter,
     verse: state.selectedVerse,
@@ -1980,6 +2009,9 @@ async function switchBibleSlot(idx) {
   state.activeSlot = idx;
   const target = state.slots[idx] || DEFAULT_SLOTS[idx];
 
+  state.lang = (target.lang === 'en' || target.lang === 'ua' || target.lang === 'ru') ? target.lang : 'ru';
+  state.theme = target.theme || 'parchment';
+  state.fontSize = Number(target.fontSize || 19);
   state.book = target.book || 43;
   state.chapter = target.chapter || 1;
   state.selectedVerse = target.verse || 1;
