@@ -192,8 +192,8 @@
     <div class="max-w-[920px] mx-auto px-4 sm:px-6 h-13 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Left: Mobile Hamburger + Quiet Cross + Brand + Chapter Button -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <!-- Mobile 3-line Navigation Menu -->
-        <div class="relative md:hidden shrink-0">
+        <!-- 3-line Navigation Menu (Desktop & Mobile) -->
+        <div class="relative shrink-0">
           <button id="mob-menu-btn" class="p-1 -ml-1 flex items-center justify-center hover:opacity-75 transition-opacity" style="color: var(--ink-primary);" aria-label="Menu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
               <path d="M4 7H20M4 12H20M4 17H20"/>
@@ -236,14 +236,12 @@
 
       <!-- Right: Minimal Frameless Controls -->
       <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
-        <button data-nav="library" class="hidden md:inline text-xs tracking-wide transition-opacity hover:opacity-100 nav-link" data-i18n="navLibrary">Книги</button>
-        <button data-nav="journal" class="hidden md:inline-flex items-center gap-1 text-xs tracking-wide transition-opacity hover:opacity-100 nav-link">
+        <button data-nav="library" class="hidden text-xs tracking-wide transition-opacity hover:opacity-100 nav-link" data-i18n="navLibrary">Книги</button>
+        <button data-nav="journal" class="hidden items-center gap-1 text-xs tracking-wide transition-opacity hover:opacity-100 nav-link">
           <span data-i18n="navJournal">Заметки</span>
           <span id="desktop-journal-count" class="text-[11px] tabular-nums opacity-60">0</span>
         </button>
-        <button id="desktop-install-btn" class="install-entry hidden md:inline text-xs tracking-wide transition-opacity hover:opacity-75" style="color: var(--accent);" data-i18n="navInstall">Установить</button>
-
-        <span class="hidden md:inline-block h-3.5 w-px" style="background: var(--line-strong);"></span>
+        <button id="desktop-install-btn" class="install-entry hidden text-xs tracking-wide transition-opacity hover:opacity-75" style="color: var(--accent);" data-i18n="navInstall">Установить</button>
 
         <!-- Direct 1-Click Greek Original Toggle (all 3 layers on/off) -->
         <button id="toggle-parallel-btn" class="text-xs font-greek tracking-wide transition-colors flex items-center gap-1" title="Греческий оригинал и прямой перевод под стихами">
