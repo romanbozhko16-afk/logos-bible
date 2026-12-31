@@ -26,13 +26,36 @@ const CURATED_MAP = {
 const chapterCache = new Map();
 const MAX_LOCAL_CHAPTERS = 60;
 
+const LXX_PSALM_CODES = new Set(['SYNOD', 'BTI', 'UTT', 'LXX']);
+
+function toLxxPsalm(ch) {
+  const n = Number(ch);
+  if (n <= 9) return n;
+  if (n === 10) return 9;
+  if (n >= 11 && n <= 113) return n - 1;
+  if (n === 114 || n === 115) return 113;
+  if (n === 116) return 114;
+  if (n >= 117 && n <= 146) return n - 1;
+  if (n === 147) return 146;
+  return n;
+}
+
 function cleanText(t) {
   if (!t) return '';
   return String(t)
     .replace(/<S>.*?<\/S>/g, '')
     .replace(/<sup>.*?<\/sup>/g, '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/b>\s*/gi, ' — ')
     .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
     .replace(/\s+/g, ' ')
+    .replace(/\s*—\s*$/g, '')
     .trim();
 }
 
@@ -54,7 +77,7 @@ function saveOfflineChapter(storeKey, map) {
     const payload = JSON.stringify(Array.from(map.entries()));
     sessionStorage.setItem(storeKey, payload);
     // Keep a bounded LRU list in localStorage so visited chapters work offline
-    const idxKey = 'logos_offline_idx_v1';
+    const idxKey = 'logos_offline_idx_v2';
     let idx = [];
     try { idx = JSON.parse(localStorage.getItem(idxKey) || '[]'); } catch (e) { idx = []; }
     idx = idx.filter(k => k !== storeKey);
@@ -69,13 +92,16 @@ function saveOfflineChapter(storeKey, map) {
 }
 
 async function fetchTransChapter(code, book, chapter) {
-  const storeKey = `logos_tr_v1_${code}_${book}_${chapter}`;
+  const apiChapter = (Number(book) === 19 && LXX_PSALM_CODES.has(code))
+    ? toLxxPsalm(chapter)
+    : Number(chapter);
+  const storeKey = `logos_tr_v2_${code}_${book}_${apiChapter}`;
   const offline = readOfflineChapter(storeKey);
   if (offline && offline.size > 0) return offline;
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch(`https://bolls.life/get-text/${code}/${book}/${chapter}/`);
+      const res = await fetch(`https://bolls.life/get-text/${code}/${book}/${apiChapter}/`);
       if (res.status === 429 && attempt === 0) {
         await new Promise(r => setTimeout(r, 650));
         continue;
