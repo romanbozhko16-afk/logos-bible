@@ -285,6 +285,12 @@
     <!-- VIEW 1: PURE BOOK READER -->
     <section id="view-read" class="fade-in">
 
+      <!-- Top Prev / Next Chapter Bar -->
+      <div class="flex items-center justify-between gap-3 pb-4 mb-6 line-b">
+        <button id="prev-chapter-top-btn" class="text-xs font-semibold hover:opacity-75 transition-opacity" style="color: var(--chapter-nav-red);">← <span data-i18n="prevChapter">Предыдущая</span></button>
+        <button id="next-chapter-top-btn" class="text-xs font-semibold hover:opacity-75 transition-opacity" style="color: var(--chapter-nav-green);"><span data-i18n="nextChapter">Следующая</span> →</button>
+      </div>
+
       <!-- Chapter Opening (Starts immediately, pure book feel) -->
       <header class="mb-8 pb-6 line-b">
         <div class="mb-3">
@@ -1113,8 +1119,12 @@ function renderReader() {
   const isLast = ch.book === 66 && ch.chapter === ch.maxChapters;
   const prevBtn = document.getElementById('prev-chapter-btn');
   const nextBtn = document.getElementById('next-chapter-btn');
+  const prevTopBtn = document.getElementById('prev-chapter-top-btn');
+  const nextTopBtn = document.getElementById('next-chapter-top-btn');
   prevBtn.disabled = isFirst; prevBtn.style.opacity = isFirst ? '0.3' : '1';
   nextBtn.disabled = isLast;  nextBtn.style.opacity = isLast ? '0.3' : '1';
+  if (prevTopBtn) { prevTopBtn.disabled = isFirst; prevTopBtn.style.opacity = isFirst ? '0.3' : '1'; }
+  if (nextTopBtn) { nextTopBtn.disabled = isLast;  nextTopBtn.style.opacity = isLast ? '0.3' : '1'; }
 
   const showAllLayers = state.greekMode === 'all';
   const container = document.getElementById('verses-container');
@@ -2112,6 +2122,8 @@ function initEvents() {
 
   document.getElementById('prev-chapter-btn').addEventListener('click', goPrevChapter);
   document.getElementById('next-chapter-btn').addEventListener('click', goNextChapter);
+  document.getElementById('prev-chapter-top-btn').addEventListener('click', goPrevChapter);
+  document.getElementById('next-chapter-top-btn').addEventListener('click', goNextChapter);
 
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => {
