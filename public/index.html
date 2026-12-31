@@ -789,9 +789,9 @@ const UI = {
 const STORAGE_KEY = 'logos_minimal_v3';
 
 const DEFAULT_SLOTS = [
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43 },
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20 },
-  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19 }
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 43, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'nt', librarySelectedBook: 43, lastRead: null },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 20, chapter: 1, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 20, lastRead: null },
+  { lang: 'ru', theme: 'parchment', fontSize: 19, book: 19, chapter: 23, verse: 1, scrollY: 0, greekMode: 'off', preContextOpen: false, view: 'read', libraryTestament: 'wisdom', librarySelectedBook: 19, lastRead: null }
 ];
 
 const defaultState = {
@@ -840,7 +840,8 @@ function loadState() {
           lang: (saved.lang === 'en' || saved.lang === 'ua' || saved.lang === 'ru') ? saved.lang : fallbackLang,
           theme: saved.theme || fallbackTheme,
           fontSize: Number(saved.fontSize || fallbackFont),
-          greekMode: saved.greekMode === 'all' ? 'all' : 'off'
+          greekMode: saved.greekMode === 'all' ? 'all' : 'off',
+          lastRead: saved.lastRead || (i === 0 ? (p.lastRead || null) : null)
         };
       }
       if (i === 0 && p.book) {
@@ -853,7 +854,8 @@ function loadState() {
           chapter: p.chapter || 1,
           verse: p.selectedVerse || 1,
           greekMode,
-          preContextOpen: Boolean(p.preContextOpen)
+          preContextOpen: Boolean(p.preContextOpen),
+          lastRead: p.lastRead || null
         };
       }
       return { ...def, lang: fallbackLang, theme: fallbackTheme, fontSize: fallbackFont };
@@ -876,6 +878,7 @@ function loadState() {
       view: cur.view || 'read',
       libraryTestament: cur.libraryTestament || 'nt',
       librarySelectedBook: cur.librarySelectedBook || cur.book,
+      lastRead: cur.lastRead || null,
       activeSlot,
       bible3Unlocked,
       slots,
@@ -914,7 +917,8 @@ function snapshotActiveSlot() {
     preContextOpen: state.preContextOpen,
     view: state.view,
     libraryTestament: state.libraryTestament,
-    librarySelectedBook: state.librarySelectedBook
+    librarySelectedBook: state.librarySelectedBook,
+    lastRead: state.lastRead || null
   };
 }
 
@@ -2020,6 +2024,7 @@ async function switchBibleSlot(idx) {
   state.view = target.view || 'read';
   state.libraryTestament = target.libraryTestament || 'nt';
   state.librarySelectedBook = target.librarySelectedBook || state.book;
+  state.lastRead = target.lastRead || null;
 
   saveState();
   renderBibleSlots();
