@@ -139,44 +139,76 @@ export function getBooks() {
   }));
 }
 
-function buildDynamicQuiz(bookObj, chapterNum, enrichedVerses, chapterGreekTerms) {
+function shortenSnippet(txt, maxLen = 110) {
+  const clean = String(txt || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 45 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-—]+$/, '') + '…';
+}
+
+function buildDynamicQuiz(bookObj, chapterNum, enrichedVerses) {
   const quiz = [];
   const totalV = enrichedVerses.length;
   if (!totalV) return quiz;
 
-  const usedTerms = chapterGreekTerms.slice(0, 2);
-  for (const term of usedTerms) {
-    const distractors = GREEK_LEXICON
-      .filter(x => x.strong !== term.strong)
-      .sort((a, b) => ((a.strong.charCodeAt(1) + chapterNum) % 7) - ((b.strong.charCodeAt(1) + chapterNum) % 7))
-      .slice(0, 3);
+  // Prefer meaningful verses (not tiny 2-word fragments) for chapter-content recall
+  const goodVerses = enrichedVerses.filter(v => (v.ru || v.en || '').trim().length >= 35);
+  const pool = goodVerses.length >= 4 ? goodVerses : enrichedVerses;
 
-    const allOpts = [term, ...distractors];
-    const seed = (bookObj.id * 31 + chapterNum * 17 + term.strong.charCodeAt(1)) % 4;
-    const rotated = [...allOpts.slice(seed), ...allOpts.slice(0, seed)];
-    const answerIdx = rotated.findIndex(x => x.strong === term.strong);
+  if (pool.length >= 4) {
+    const pickTargets = [
+      Math.max(0, Math.floor(pool.length * 0.2)),
+      Math.min(pool.length - 1, Math.floor(pool.length * 0.72))
+    ];
+    const usedVerseNums = new Set();
 
-    quiz.push({
-      verse: term.firstVerse || 1,
-      q: {
-        ru: `В ${term.firstVerse}-м стихе этой главы в греческом тексте звучит слово ${term.gr} (${term.tr}). Что оно означает в библейском контексте?`,
-        ua: `У ${term.firstVerse}-му вірші цього розділу в грецькому тексті звучить слово ${term.gr} (${term.tr}). Що воно означає в біблійному контексті?`,
-        en: `Verse ${term.firstVerse} of this chapter uses the Greek word ${term.gr} (${term.tr}). What does it mean in biblical context?`
-      },
-      options: {
-        ru: rotated.map(x => x.ru),
-        ua: rotated.map(x => x.ua),
-        en: rotated.map(x => x.en)
-      },
-      answer: answerIdx,
-      feedback: {
-        ru: `${term.gr} (Strong ${term.strong}): ${term.ru}`,
-        ua: `${term.gr} (Strong ${term.strong}): ${term.ua}`,
-        en: `${term.gr} (Strong ${term.strong}): ${term.en}`
+    for (const targetIdx of pickTargets) {
+      const target = pool[targetIdx];
+      if (!target || usedVerseNums.has(target.v)) continue;
+      usedVerseNums.add(target.v);
+
+      // Pick 3 distinct distractor verses spread across the same chapter
+      const others = pool.filter(x => x.v !== target.v);
+      const step = Math.max(1, Math.floor(others.length / 3));
+      const distractors = [];
+      for (let i = 0; i < others.length && distractors.length < 3; i += step) {
+        const cand = others[i];
+        if (!distractors.some(d => d.v === cand.v)) distractors.push(cand);
       }
-    });
+      for (const cand of others) {
+        if (distractors.length >= 3) break;
+        if (!distractors.some(d => d.v === cand.v)) distractors.push(cand);
+      }
+
+      const allOpts = [target, ...distractors];
+      const seed = (bookObj.id * 31 + chapterNum * 17 + target.v) % 4;
+      const rotated = [...allOpts.slice(seed), ...allOpts.slice(0, seed)];
+      const answerIdx = rotated.findIndex(x => x.v === target.v);
+
+      quiz.push({
+        verse: target.v,
+        q: {
+          ru: `О чём говорится в стихе ${target.v} этой главы?`,
+          ua: `Про що йдеться у вірші ${target.v} цього розділу?`,
+          en: `What is said in verse ${target.v} of this chapter?`
+        },
+        options: {
+          ru: rotated.map(x => `«${shortenSnippet(x.ru)}»`),
+          ua: rotated.map(x => `«${shortenSnippet(x.ua)}»`),
+          en: rotated.map(x => `"${shortenSnippet(x.en)}"`)
+        },
+        answer: answerIdx,
+        feedback: {
+          ru: `Стих ${target.v}: «${shortenSnippet(target.ru, 180)}»`,
+          ua: `Вірш ${target.v}: «${shortenSnippet(target.ua, 180)}»`,
+          en: `Verse ${target.v}: "${shortenSnippet(target.en, 180)}"`
+        }
+      });
+    }
   }
 
+  // Final question: chapter's place in the book
   const midIdx = Math.min(totalV - 1, Math.floor(totalV / 2));
   const anchorVerse = enrichedVerses[midIdx] || enrichedVerses[0];
   const otherBooks = BOOKS.filter(b => b.id !== bookObj.id && b.test === bookObj.test)
@@ -190,9 +222,9 @@ function buildDynamicQuiz(bookObj, chapterNum, enrichedVerses, chapterGreekTerms
   quiz.push({
     verse: anchorVerse.v,
     q: {
-      ru: `Какую главную тему и исторический контекст раскрывает книга «${bookObj.ru}», в которую входит эта глава?`,
-      ua: `Яку головну тему та історичний контекст розкриває книга «${bookObj.ua}», до якої належить цей розділ?`,
-      en: `What is the central theme and historical setting of the book of ${bookObj.en}, where this chapter belongs?`
+      ru: `Какую главную тему раскрывает книга «${bookObj.ru}», в которую входит эта глава?`,
+      ua: `Яку головну тему розкриває книга «${bookObj.ua}», до якої належить цей розділ?`,
+      en: `What central theme does the book of ${bookObj.en} focus on?`
     },
     options: {
       ru: bookOpts.map(b => b.intro.ru),

@@ -516,77 +516,137 @@ export const CURATED_CHAPTERS = [
       {
         verse: 14,
         q: {
-          ru: 'Что буквально означает греческое слово ἐσκήνωσεν («обитало с нами») в 14-м стихе и почему Иоанн выбрал именно его?',
-          ua: 'Що буквально означає грецьке слово ἐσκήνωσεν («перебувало між нами») у 14-му вірші й чому Іван обрав саме його?',
-          en: 'What does the Greek verb eskēnōsen ("made His dwelling") in verse 14 literally mean, and why did John pick it?'
+          ru: 'Что произошло со Словом в 14-м стихе этой главы?',
+          ua: 'Що сталося зі Словом у 14-му вірші цього розділу?',
+          en: 'What happened to the Word in verse 14 of this chapter?'
         },
         options: {
-          ru: ['«Построило каменный дворец», чтобы показать царское богатство', '«Раскинуло шатёр среди нас», отсылая к ветхозаветной Скинии присутствия Бога', '«Прошло мимо», чтобы подчеркнуть краткость земной жизни', '«Скрылось от людей», чтобы Его нельзя было увидеть'],
-          ua: ['«Збудувало кам’яний палац», щоб показати царське багатство', '«Розкинуло намет серед нас», відсилаючи до старозавітної Скинії присутності Бога', '«Пройшло повз», щоб підкреслити короткість життя', '«Сховалося від людей», щоб Його не могли побачити'],
-          en: ['"Built a stone palace," emphasizing royal wealth', '"Pitched His tent among us," echoing the Old Testament Tabernacle of God’s presence', '"Passed by quickly," emphasizing how brief life is', '"Hid from sight," showing God remains secret']
+          ru: [
+            'Оно осталось на небе и лишь прислало письмо',
+            'Оно стало плотью и обитало среди людей, полное благодати и истины',
+            'Оно явилось только ангелам в пустыне',
+            'Оно исчезло после сотворения мира'
+          ],
+          ua: [
+            'Воно залишилося на небі й лише передало лист',
+            'Воно стало плоттю й перебувало серед людей, сповнене благодаті та істини',
+            'Воно з’явилося лише ангелам у пустелі',
+            'Воно зникло після створення світу'
+          ],
+          en: [
+            'It stayed in heaven and only sent a written message',
+            'It became flesh and dwelt among people, full of grace and truth',
+            'It appeared only to angels in the wilderness',
+            'It vanished after creating the world'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Верно: от слова σκηνή (шатёр). Как в книге Исход Божья слава обитала в Скинии посреди народа, так теперь Бог присутствует прямо среди людей во Христе.',
-          ua: 'Саме так: від слова σκηνή (намет). Як у книзі Вихід Божа слава перебувала в Скинії посеред народу, так тепер Бог присутній серед людей у Христі.',
-          en: 'Exactly right: from skēnē (tent). Just as God’s glory dwelled in the wilderness Tabernacle in Exodus, God now lives right in the middle of humanity in Christ.'
+          ru: 'В 14-м стихе прямо сказано: «И Слово стало плотью, и обитало с нами, полное благодати и истины».',
+          ua: 'У 14-му вірші прямо сказано: «І Слово стало плоттю, і перебувало між нами, повне благодаті та істини».',
+          en: 'Verse 14 states it directly: the Word became flesh and made His dwelling among us, full of grace and truth.'
         }
       },
       {
         verse: 5,
         q: {
-          ru: 'Какую двойную игру смыслов несёт греческий глагол κατέλαβεν в 5-м стихе («тьма не объяла его»)?',
-          ua: 'Яку подвійну гру значень несе грецьке дієслово κατέλαβεν у 5-му вірші («темрява не обгорнула його»)?',
-          en: 'What famous double meaning does the Greek verb katelaben carry in verse 5 ("the darkness has not overcome it")?'
+          ru: 'Что произошло, когда Свет воссиял во тьме (стих 5)?',
+          ua: 'Що сталося, коли Світло засяяло в темряві (вірш 5)?',
+          en: 'What happened when the Light shone in the darkness (verse 5)?'
         },
         options: {
-          ru: ['Одновременно «увидеть» и «полюбить»', 'Одновременно «погасить/одолеть» и «понять/постичь умом»', 'Одновременно «создать» и «разрушить»', 'Одновременно «услышать» и «забыть»'],
-          ua: ['Водночас «побачити» і «полюбити»', 'Водночас «загасити/здолати» і «збагнути/зрозуміти»', 'Водночас «створити» і «зруйнувати»', 'Водночас «почути» і «забути»'],
-          en: ['Both "to see" and "to love"', 'Both "to overcome/extinguish" and "to comprehend/understand"', 'Both "to build" and "to tear down"', 'Both "to hear" and "to forget"']
+          ru: [
+            'Тьма быстро погасила Свет',
+            'Тьма не смогла объять и одолеть Свет',
+            'Свет спрятался от тьмы',
+            'Они смешались и исчезли'
+          ],
+          ua: [
+            'Темрява швидко загасила Світло',
+            'Темрява не змогла обгорнути й здолати Світло',
+            'Світло сховалося від темряви',
+            'Вони змішалися й зникли'
+          ],
+          en: [
+            'The darkness quickly put the Light out',
+            'The darkness could not overcome it',
+            'The Light hid away from the darkness',
+            'They faded away together'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Тьма не способна ни понять этот Свет, ни победить его. В греческом оба оттенка работают в одной короткой фразе.',
-          ua: 'Темрява не здатна ні збагнути це Світло, ні здолати його. У грецькому оригіналі обидва відтінки звучать одночасно.',
-          en: 'Darkness can neither grasp the Light with the mind nor extinguish it by force. The Greek packs both truths into one verb.'
+          ru: 'В 5-м стихе говорится: «И свет во тьме светит, и тьма не объяла его».',
+          ua: 'У 5-му вірші сказано: «І світло у темряві світить, і темрява не обгорнула його».',
+          en: 'Verse 5 says: "The light shines in the darkness, and the darkness has not overcome it."'
         }
       },
       {
         verse: 8,
         q: {
-          ru: 'Зачем автор Пролога отдельно подчёркивает, что Иоанн Креститель «не был светом» (стих 8)?',
-          ua: 'Навіщо автор Прологу окремо наголошує, що Іван Хреститель «тим Світлом не був» (вірш 8)?',
-          en: 'Why does the author take extra care to clarify that John the Baptist "was not the Light" (verse 8)?'
+          ru: 'Кем был Иоанн Креститель согласно 7–8 стихам этой главы?',
+          ua: 'Ким був Іван Хреститель згідно з 7–8 віршами цього розділу?',
+          en: 'What was John the Baptist’s role according to verses 7–8?'
         },
         options: {
-          ru: ['Чтобы показать, что Иоанн Креститель ошибся в своей проповеди', 'Потому что у Иоанна Крестителя ещё оставались ученики, готовые почитать Мессией его самого', 'Потому что Иоанн Креститель был противником Иисуса', 'Чтобы доказать, что в мире вообще нет пророков'],
-          ua: ['Щоб показати, ніби Іван Хреститель помилився у проповіді', 'Бо в Івана Хрестителя ще лишалися учні, готові вважати Месією його самого', 'Бо Іван Хреститель був противником Ісуса', 'Щоб довести, що пророків більше немає'],
-          en: ['To suggest John the Baptist preached the wrong message', 'Because devoted followers of John the Baptist still existed and needed clarity that he only pointed to Christ', 'Because John the Baptist opposed Jesus', 'To argue that prophets were no longer needed']
+          ru: [
+            'Он сам был тем самым Светом',
+            'Он пришёл для свидетельства, чтобы все уверовали через него',
+            'Он был царём, построившим храм',
+            'Он запрещал людям слушать о Свете'
+          ],
+          ua: [
+            'Він сам був тим самим Світлом',
+            'Він прийшов для свідчення, щоб усі увірували через нього',
+            'Він був царем, що збудував храм',
+            'Він забороняв людям слухати про Світло'
+          ],
+          en: [
+            'He himself was the true Light',
+            'He came as a witness to testify about the Light so everyone might believe',
+            'He was a king who built the temple',
+            'He discouraged people from following the Light'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Да! В I веке в Эфесе и других городах действительно жили ученики Иоанна Крестителя. Автор уважительно ставит всё на свои места: Иоанн был верным свидетелем, указывающим на Христа.',
-          ua: 'Так! У I столітті в Ефесі справді жили учні Івана Хрестителя. Автор із повагою розставляє акценти: Іван був вірним свідком, який вказував на Христа.',
-          en: 'Yes! Groups of John the Baptist’s followers still lived in Ephesus decades later. The Gospel honors him while keeping his role crystal clear: witness, not Messiah.'
+          ru: 'Стихи 7–8 ясно говорят: Иоанн не был светом, но пришёл свидетельствовать о Свете.',
+          ua: 'Вірші 7–8 ясно кажуть: Іван не був світлом, а прийшов свідчити про Світло.',
+          en: 'Verses 7–8 make it clear: John was not the Light, but came to testify about the Light.'
         }
       },
       {
         verse: 18,
         q: {
-          ru: 'Как стих 18 отвечает на вопрос «как вообще можно узнать невидимого Бога?»',
-          ua: 'Як 18-й вірш відповідає на питання «як взагалі можна пізнати невидимого Бога?»',
-          en: 'How does verse 18 answer the question, "How can anyone know an invisible God?"'
+          ru: 'Как 18-й стих отвечает на вопрос, кто открыл людям невидимого Бога?',
+          ua: 'Як 18-й вірш відповідає на питання, хто відкрив людям невидимого Бога?',
+          en: 'According to verse 18, who has made the invisible God known?'
         },
         options: {
-          ru: ['Только через долгие философские расчёты', 'Через Иисуса: находясь в близости с Отцом, Он буквально «разъяснил» (ἐξηγήσατο) нам Бога', 'Узнать Его невозможно, пока не закончится история мира', 'Только через соблюдение древних родословных'],
-          ua: ['Лише через складні філософські розрахунки', 'Через Ісуса: перебуваючи в близькості з Отцем, Він буквально «роз’яснив» (ἐξηγήσατο) нам Бога', 'Пізнати Його неможливо до кінця історії', 'Лише через походження з певного роду'],
-          en: ['Only through abstract philosophical deduction', 'Through Jesus, who from the Father’s closest side literally "explained" (exēgēsato) God to us', 'It is impossible until the end of history', 'Only through ancestral lineage']
+          ru: [
+            'Никто никогда не узнает, каков Бог',
+            'Единородный Сын, сущий в недре Отчем, Он явил Его',
+            'Бога можно увидеть только в небесных снах',
+            'О Боге рассказывают лишь древние храмы'
+          ],
+          ua: [
+            'Ніхто ніколи не дізнається, який Бог',
+            'Єдинородний Син, Який у лоні Отця, Він явив Його',
+            'Бога можна побачити лише у снах',
+            'Про Бога розповідають тільки стародавні храми'
+          ],
+          en: [
+            'No one can ever know what God is like',
+            'The one and only Son, who is at the Father’s side, has made Him known',
+            'God can only be seen in dreams',
+            'Only ancient stone temples reveal God'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Точно: греческий глагол ἐξηγήσατο (от которого пошла «экзегетика») показывает, что жизнь Иисуса является самым ясным объяснением характера Бога.',
-          ua: 'Точно: грецьке дієслово ἐξηγήσατο (від якого походить «екзегетика») показує, що життя Ісуса є найяснішим поясненням характеру Бога.',
-          en: 'Spot on: the Greek verb exēgēsato (root of "exegesis") says Jesus’ life is the clearest explanation of who God is.'
+          ru: 'В 18-м стихе Иоанн подводит итог: Бога никто не видел, но Сын полностью явил Его людям.',
+          ua: 'У 18-му вірші Іван підсумовує: Бога ніхто не бачив, але Син повністю явив Його людям.',
+          en: 'Verse 18 concludes the prologue: no one has ever seen God, but the Son has made Him known.'
         }
       }
     ]
@@ -979,79 +1039,139 @@ export const CURATED_CHAPTERS = [
     },
     quiz: [
       {
-        verse: 5,
+        verse: 4,
         q: {
-          ru: 'Из какой сферы жизни Павел взял греческое слово λογίζεται в 5-м стихе («не мыслит зла»)?',
-          ua: 'З якої сфери життя Павло взяв грецьке слово λογίζεται у 5-му вірші («не думає лихого»)?',
-          en: 'From which everyday field did Paul borrow the Greek word logizetai in verse 5 ("keeps no account of wrongs")?'
+          ru: 'С каких двух качеств Павел начинает описание любви в 4-м стихе?',
+          ua: 'З яких двох якостей Павло починає опис любові в 4-му вірші?',
+          en: 'With which two qualities does Paul open his description of love in verse 4?'
         },
         options: {
-          ru: ['Из музыки и театра', 'Из бухгалтерии: записывать долги в учётную книгу', 'Из земледелия: сеять семена', 'Из мореплавания: ставить парус'],
-          ua: ['З музики та театру', 'З бухгалтерії: записувати борги в облікову книгу', 'Із землеробства: сіяти насіння', 'З мореплавства: ставити вітрило'],
-          en: ['Music and theater', 'Bookkeeping: entering debts into an accounting ledger', 'Farming: sowing seed', 'Sailing: hoisting a sail']
+          ru: [
+            'Любовь строга и требует совершенства',
+            'Любовь долготерпит и милосердствует',
+            'Любовь гордится и ищет славы',
+            'Любовь молчит и избегает людей'
+          ],
+          ua: [
+            'Любов сувора й вимагає досконалості',
+            'Любов довготерпить і милосердствує',
+            'Любов пишається й шукає слави',
+            'Любов мовчить і уникає людей'
+          ],
+          en: [
+            'Love is strict and demands perfection',
+            'Love is patient and kind',
+            'Love boasts and seeks honor',
+            'Love stays silent and avoids people'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Точно: λογίζομαι означает «подсчитывать и вносить в счёт». Любовь не ведёт картотеку чужих ошибок, чтобы потом предъявить её в ссоре.',
-          ua: 'Точно: λογίζομαι означає «підраховувати й записувати на рахунок». Любов не веде картотеку чужих помилок.',
-          en: 'Spot on: logizomai means to tally and post to a ledger. Love refuses to archive someone’s mistakes as ammunition.'
+          ru: 'Стих 4 начинается просто и ясно: «Любовь долготерпит, милосердствует, любовь не завидует».',
+          ua: 'Вірш 4 починається просто і ясно: «Любов довготерпить, милосердствує, любов не заздрить».',
+          en: 'Verse 4 opens clearly: "Love is patient, love is kind. It does not envy."'
+        }
+      },
+      {
+        verse: 5,
+        q: {
+          ru: 'Чего любовь НЕ делает согласно 5-му стиху?',
+          ua: 'Чого любов НЕ робить згідно з 5-м віршем?',
+          en: 'What does verse 5 say love refuses to do?'
+        },
+        options: {
+          ru: [
+            'Не прощает ошибок',
+            'Не бесчинствует, не ищет своего, не раздражается, не мыслит зла',
+            'Не радуется истине',
+            'Не помогает тем, кто нуждается'
+          ],
+          ua: [
+            'Не прощає помилок',
+            'Не поводиться непристойно, не шукає свого, не дратується, не мислить зла',
+            'Не радіє правді',
+            'Не допомагає нужденним'
+          ],
+          en: [
+            'It never forgives mistakes',
+            'It is not rude, not self-seeking, not easily angered, and keeps no record of wrongs',
+            'It does not rejoice in the truth',
+            'It refuses to help those in need'
+          ]
+        },
+        answer: 1,
+        feedback: {
+          ru: 'В 5-м стихе Павел показывает, что настоящая любовь не эгоистична и не копит обиды.',
+          ua: 'У 5-му вірші Павло показує, що справжня любов не егоїстична і не збирає образи.',
+          en: 'Verse 5 shows that genuine love is unselfish and does not keep score of past wrongs.'
         }
       },
       {
         verse: 12,
         q: {
-          ru: 'Почему в 12-м стихе образ зеркала (ἐσόπτρου) и «загадки» был особенно понятен именно жителям Коринфа?',
-          ua: 'Чому в 12-му вірші образ дзеркала (ἐσόπτρου) був особливо близький саме мешканцям Коринта?',
-          en: 'Why did the mirror image (esoptrou) in verse 12 hit home so clearly for Corinthian readers?'
+          ru: 'С чем Павел сравнивает то, как мы видим сейчас, в 12-м стихе?',
+          ua: 'Із чим Павло порівнює те, як ми бачимо зараз, у 12-му вірші?',
+          en: 'How does Paul describe the way we see things right now in verse 12?'
         },
         options: {
-          ru: ['В Коринфе были запрещены любые зеркала', 'Коринф славился производством бронзовых зеркал, которые всё равно давали мутное отражение', 'В Коринфе первыми изобрели прозрачное оконное стекло', 'Зеркало было символом римской армии'],
-          ua: ['У Коринті забороняли будь-які дзеркала', 'Коринт славився виробництвом бронзових дзеркал, які все одно давали розмите відображення', 'У Коринті першими винайшли прозоре скло', 'Дзеркало було символом римської армії'],
-          en: ['Mirrors were banned in Corinth', 'Corinth was famous for crafting bronze mirrors, which still gave a hazy reflection compared to seeing face to face', 'Corinth had just invented modern glass mirrors', 'Mirrors were a Roman military insignia']
+          ru: [
+            'Мы видим всё ясно и до конца уже сегодня',
+            'Теперь мы видим как бы сквозь тусклое стекло, а тогда увидим лицом к лицу',
+            'Мы вообще ничего не можем узнать о Боге',
+            'Наше знание никогда не изменится'
+          ],
+          ua: [
+            'Ми бачимо все ясно й до кінця вже сьогодні',
+            'Тепер ми бачимо немов у тьмяному дзеркалі, а тоді побачимо віч-на-віч',
+            'Ми взагалі нічого не можемо пізнати про Бога',
+            'Наше знання ніколи не зміниться'
+          ],
+          en: [
+            'We already see everything completely clearly today',
+            'Now we see only a dim reflection as in a mirror, then we shall see face to face',
+            'We cannot know anything about God at all',
+            'Our understanding will never grow'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Именно так! Знаменитая коринфская бронза давала лучшее отражение в античности, но всё равно мутное по сравнению с живым взглядом «лицом к лицу».',
-          ua: 'Саме так! Знаменита коринтська бронза давала найкраще відображення в античності, але все одно нечітке порівняно з живою зустріччю.',
-          en: 'Right! Corinthian bronze mirrors were the luxury standard of the ancient world, yet still looked hazy next to meeting someone face to face.'
+          ru: 'Стих 12 напоминает о смирении: сейчас наше знание неполно, но однажды мы познаем ясно, лицом к лицу.',
+          ua: 'Вірш 12 нагадує про смирення: зараз наше знання неповне, але колись ми пізнаємо ясно, віч-на-віч.',
+          en: 'Verse 12 encourages humility: our knowledge is partial now, but one day we will know fully.'
         }
       },
       {
-        verse: 4,
+        verse: 13,
         q: {
-          ru: 'Что буквально значит греческий глагол μακροθυμεῖ («долготерпит») в 4-м стихе?',
-          ua: 'Що буквально означає грецьке дієслово μακροθυμεῖ («довготерпить») у 4-му вірші?',
-          en: 'What does the Greek verb makrothymei ("is patient") in verse 4 literally picture?'
+          ru: 'Какие три вещи пребывают всегда и какая из них больше (стих 13)?',
+          ua: 'Які три речі залишаються завжди і яка з них найбільша (вірш 13)?',
+          en: 'Which three things remain, and which one is the greatest (verse 13)?'
         },
         options: {
-          ru: ['Молча терпеть любую несправедливость и делать вид, что всё хорошо', 'Иметь «длинный запал», медленно воспламеняться гневом, когда тебя провоцируют', 'Просто ждать, пока проблема решится сама', 'Никогда не показывать никаких чувств'],
-          ua: ['Мовчки терпіти будь-яку кривду й удавати, що все добре', 'Мати «довгий запал», повільно спалахувати гнівом під час провокації', 'Просто чекати, поки проблема зникне сама', 'Ніколи не проявляти жодних емоцій'],
-          en: ['Silently ignoring injustice and pretending nothing is wrong', 'Having a "long fuse," remaining slow to explode when provoked', 'Passively waiting for problems to fix themselves', 'Never feeling any emotion at all']
+          ru: [
+            'Пророчества, языки и знание; больше знание',
+            'Вера, надежда и любовь; но любовь из них больше',
+            'Сила, богатство и мудрость; больше сила',
+            'Закон, жертвы и обряды; больше обряды'
+          ],
+          ua: [
+            'Пророцтва, мови й знання; більше знання',
+            'Віра, надія і любов; та найбільша з них любов',
+            'Сила, багатство й мудрість; більша сила',
+            'Закон, жертви й обряди; більші обряди'
+          ],
+          en: [
+            'Prophecy, tongues, and knowledge; knowledge is greatest',
+            'Faith, hope, and love; and the greatest of these is love',
+            'Power, wealth, and wisdom; power is greatest',
+            'Law, sacrifice, and ritual; ritual is greatest'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Да: μακρός (длинный) + θυμός (вспыльчивость). Это не пассивная слабость, а выдержка сильного человека, который не взрывается в ответ.',
-          ua: 'Так: μακρός (довгий) + θυμός (запальність). Це не пасивна слабкість, а витримка сильної людини.',
-          en: 'Yes: makros (long) + thymos (heat/temper). Not passive weakness, but steady restraint under provocation.'
-        }
-      },
-      {
-        verse: 1,
-        q: {
-          ru: 'Какую реальную проблему в коринфской церкви Павел решал этой главой?',
-          ua: 'Яку реальну проблему в коринтській церкві Павло вирішував цим розділом?',
-          en: 'What real problem in the Corinthian church was Paul addressing with this chapter?'
-        },
-        options: {
-          ru: ['Он писал наставление для молодожёнов', 'В церкви ссорились и хвастались духовными дарами, ставя статус выше любви к людям', 'В Коринфе никто не хотел учиться и читать Писание', 'Он объяснял правила музыкального сопровождения в храме'],
-          ua: ['Він писав настанову для молодят', 'У церкві сварилися й хизувалися дарами, ставлячи статус вище за любов до людей', 'У Коринті ніхто не цікавився знаннями', 'Він пояснював правила гри на музичних інструментах'],
-          en: ['He was writing wedding vows for young couples', 'Members were competing and bragging about spiritual gifts, putting prestige above loving one another', 'Nobody in Corinth cared about knowledge', 'He was regulating temple music instruments']
-        },
-        answer: 1,
-        feedback: {
-          ru: 'Точно: 13-я глава стоит прямо между 12-й и 14-й главами о духовных дарах. Без любви даже яркие таланты лишь раскалывают общину.',
-          ua: 'Точно: 13-й розділ стоїть між 12-м і 14-м розділами про духовні дари. Без любові навіть яскраві таланти лише ділять громаду.',
-          en: 'Spot on: chapter 13 sits right between chapters 12 and 14 on spiritual gifts. Without love, talent divides instead of healing.'
+          ru: 'Итог всей главы: вера, надежда и любовь пребывают, и любовь из них больше.',
+          ua: 'Підсумок усього розділу: віра, надія і любов залишаються, і найбільша з них любов.',
+          en: 'Paul’s conclusion: faith, hope, and love abide, and the greatest of these is love.'
         }
       }
     ]
@@ -1520,77 +1640,137 @@ export const CURATED_CHAPTERS = [
       {
         verse: 5,
         q: {
-          ru: 'Какой образ в древнегреческом языке стоял за словом πραεῖς («кроткие») в 5-м стихе?',
-          ua: 'Який образ у давньогрецькій мові стояв за словом πραεῖς («лагідні») у 5-му вірші?',
-          en: 'What image did the ancient Greek word praeis ("meek") in verse 5 evoke?'
+          ru: 'Что Иисус обещает кротким в 5-м стихе Нагорной проповеди?',
+          ua: 'Що Ісус обіцяє лагідним у 5-му вірші Нагірної проповіді?',
+          en: 'What does Jesus promise the meek in verse 5 of the Sermon on the Mount?'
         },
         options: {
-          ru: ['Испуганный человек, который никогда не спорит', 'Сила под контролем, как у объезженного боевого коня', 'Отшельник, который ушёл от всех людей в пустыню', 'Богач, который раздал деньги'],
-          ua: ['Налякана людина, яка ніколи не заперечує', 'Сила під контролем, як у приборканого бойового коня', 'Відлюдник, що втік у пустелю', 'Багатій, який роздав гроші'],
-          en: ['A timid person who never speaks up', 'Strength under control, like a trained warhorse', 'A hermit escaping society in the desert', 'A wealthy ruler donating coins']
+          ru: [
+            'Они станут богатыми купцами',
+            'Они наследуют землю',
+            'Они всегда будут жить в одиночестве',
+            'Они получат власть над армиями'
+          ],
+          ua: [
+            'Вони стануть багатими купцями',
+            'Вони успадкують землю',
+            'Вони завжди житимуть на самоті',
+            'Вони отримають владу над арміями'
+          ],
+          en: [
+            'They will become wealthy merchants',
+            'They will inherit the earth',
+            'They will always live alone',
+            'They will rule over armies'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Верно! Кротость в оригинале это не отсутствие силы, а зрелое владение своей силой без жестокости.',
-          ua: 'Вірно! Лагідність в оригіналі це не відсутність сили, а зріле володіння своєю силою без жорстокості.',
-          en: 'Exactly! Meekness in Greek is never absence of strength, but mature strength guided by gentleness.'
-        }
-      },
-      {
-        verse: 13,
-        q: {
-          ru: 'Почему слушатели Иисуса в I веке сразу поняли образ соли, которая «потеряла силу» (стих 13)?',
-          ua: 'Чому слухачі Ісуса в I столітті одразу зрозуміли образ солі, яка «ізвітріла» (вірш 13)?',
-          en: 'Why did 1st-century listeners immediately understand Jesus’ image of salt "losing its savor" (verse 13)?'
-        },
-        options: {
-          ru: ['Римляне запрещали продавать чистую соль', 'Соль с Мёртвого моря шла вперемешку с минералами: если соль вымывалась, оставался пресный белый порошок', 'В древности солью называли обычную муку', 'Соль теряла вкус, если её варили в воде'],
-          ua: ['Римляни забороняли чисту сіль', 'Сіль із Мертвого моря мала домішки мінералів: коли сіль вимивалася, лишався прісний білий порошок', 'У давнину сіллю називали борошно', 'Сіль втрачала смак під час варіння'],
-          en: ['Rome outlawed pure salt', 'Dead Sea salt came mixed with gypsum and minerals; once the salt leached out, tasteless white grit remained', 'Ancient people called flour "salt"', 'Boiling salt water destroyed its flavor']
-        },
-        answer: 1,
-        feedback: {
-          ru: 'Точно: этот выдохшийся белый осадок выглядел как соль, но уже никого не спасал от порчи, и его выбрасывали на дорожки под ноги.',
-          ua: 'Точно: той білий осад виглядав як сіль, але вже не зберігав їжу, тому його висипали на доріжки під ноги.',
-          en: 'Right! That leached white residue still looked like salt, yet could preserve nothing, so people tossed it onto footpaths.'
+          ru: 'Стих 5: «Блаженны кроткие, ибо они наследуют землю».',
+          ua: 'Вірш 5: «Блаженні лагідні, бо вони успадкують землю».',
+          en: 'Verse 5: "Blessed are the meek, for they will inherit the earth."'
         }
       },
       {
         verse: 9,
         q: {
-          ru: 'В чём разница между человеком, который просто избегает конфликтов, и «миротворцем» (εἰρηνοποιοί) из 9-го стиха?',
-          ua: 'У чому різниця між тим, хто просто уникає конфліктів, і «миротворцем» (εἰρηνοποιοί) із 9-го вірша?',
-          en: 'How does a "peacemaker" (eirēnopoioi) in verse 9 differ from someone who simply avoids conflict?'
+          ru: 'Кем будут названы миротворцы по словам Иисуса (стих 9)?',
+          ua: 'Ким будуть названі миротворці за словами Ісуса (вірш 9)?',
+          en: 'What does Jesus say peacemakers will be called (verse 9)?'
         },
         options: {
-          ru: ['Разницы нет, оба просто молчат', 'Греческое слово значит «делатель мира»: человек активно входит в напряжение, чтобы примирять и исцелять отношения', 'Миротворец обязан навязывать покой силой', 'Это слово относится только к царям и правителям'],
-          ua: ['Різниці немає, обидва просто мовчать', 'Грецьке слово означає «творець миру»: людина активно заходить у напругу, щоб примиряти й лікувати стосунки', 'Миротворець нав’язує спокій силою', 'Це слово стосується лише правителів'],
-          en: ['There is no difference; both stay quiet', 'The Greek literally means "peace-crafter": someone who actively steps in to heal hostility and rebuild relationships', 'A peacemaker enforces quiet by force', 'The word only applies to political rulers']
+          ru: [
+            'Царями земли',
+            'Сынами Божиими',
+            'Судьями народов',
+            'Книжниками'
+          ],
+          ua: [
+            'Царями землі',
+            'Синами Божими',
+            'Суддями народів',
+            'Книжниками'
+          ],
+          en: [
+            'Kings of the earth',
+            'Children of God',
+            'Judges of nations',
+            'Teachers of the law'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Именно: корень ποιέω («делать, творить») показывает активное созидание мира, а не трусливое замалчивание проблем.',
-          ua: 'Саме так: корінь ποιέω («творити») означає активне будівництво миру, а не замовчування проблем.',
-          en: 'Exactly: the root poieō ("make/craft") points to active reconciliation rather than sweeping tension under the rug.'
+          ru: 'Стих 9: «Блаженны миротворцы, ибо они будут наречены сынами Божиими».',
+          ua: 'Вірш 9: «Блаженні миротворці, бо вони синами Божими назвуться».',
+          en: 'Verse 9: "Blessed are the peacemakers, for they will be called children of God."'
+        }
+      },
+      {
+        verse: 13,
+        q: {
+          ru: 'Что происходит с солью, если она теряет свою силу (стих 13)?',
+          ua: 'Що стається із сіллю, якщо вона втрачає свою силу (вірш 13)?',
+          en: 'What happens to salt if it loses its taste (verse 13)?'
+        },
+        options: {
+          ru: [
+            'Её прячут в сокровищнице',
+            'Она уже ни к чему не годна, как только выбросить её вон',
+            'Из неё делают масло',
+            'Она становится слаще мёда'
+          ],
+          ua: [
+            'Її ховають у скарбниці',
+            'Вона вже ні до чого не придатна, хіба викинути її геть',
+            'З неї роблять олію',
+            'Вона стає солодшою за мед'
+          ],
+          en: [
+            'It is locked away in a treasury',
+            'It is no longer good for anything except to be thrown out',
+            'It is turned into oil',
+            'It becomes sweeter than honey'
+          ]
+        },
+        answer: 1,
+        feedback: {
+          ru: 'Иисус использует простой образ: ученики призваны сохранять добро и правду в мире, как соль сохраняет пищу.',
+          ua: 'Ісус використовує простий образ: учні покликані зберігати добро і правду в світі, як сіль зберігає їжу.',
+          en: 'Jesus uses an everyday image: His followers are meant to preserve goodness in the world.'
         }
       },
       {
         verse: 16,
         q: {
-          ru: 'Какую цель ставит Иисус, говоря «так да светит свет ваш пред людьми» (стих 16)?',
-          ua: 'Яку мету ставить Ісус, кажучи «нехай світло ваше світить перед людьми» (вірш 16)?',
-          en: 'What is the ultimate goal of letting your light shine before others in verse 16?'
+          ru: 'Зачем должен светить свет учеников пред людьми согласно 16-му стиху?',
+          ua: 'Навіщо має світити світло учнів перед людьми згідно з 16-м віршем?',
+          en: 'Why should disciples let their light shine before others (verse 16)?'
         },
         options: {
-          ru: ['Чтобы люди восхищались твоей силой воли и моральным превосходством', 'Чтобы через красивые, благородные дела (καλὰ ἔργα) люди захотели прославить Небесного Отца', 'Чтобы победить в религиозном споре', 'Чтобы заслужить статус в обществе'],
-          ua: ['Щоб люди захоплювалися твоєю моральною перевагою', 'Щоб через гарні, шляхетні вчинки (καλὰ ἔργα) люди прославляли Небесного Отця', 'Щоб перемогти в суперечці', 'Щоб здобути статус у суспільстві'],
-          en: ['So people admire your moral superiority', 'So that through genuinely beautiful deeds (kala erga), people glorify your Father in heaven', 'To win religious arguments', 'To gain social status']
+          ru: [
+            'Чтобы люди хвалили самих учеников',
+            'Чтобы люди видели добрые дела и прославляли Отца Небесного',
+            'Чтобы доказать своё превосходство над соседями',
+            'Чтобы избежать любых трудностей'
+          ],
+          ua: [
+            'Щоб люди хвалили самих учнів',
+            'Щоб люди бачили добрі діла й прославляли Отця Небесного',
+            'Щоб довести свою перевагу над сусідами',
+            'Щоб уникнути будь-яких труднощів'
+          ],
+          en: [
+            'So people will admire the disciples themselves',
+            'So people see their good deeds and glorify their Father in heaven',
+            'To prove they are better than their neighbors',
+            'To avoid all hardship'
+          ]
         },
         answer: 1,
         feedback: {
-          ru: 'Верно! Слово καλὰ означает «красивые, притягательные». Такой свет указывает не на самого человека, а на Бога.',
-          ua: 'Вірно! Слово καλὰ означає «гарні, привабливі». Таке світло вказує не на саму людину, а на Бога.',
-          en: 'Right! Kala erga means winsome, beautiful deeds that point people’s gratitude toward the Father, not toward our own ego.'
+          ru: 'Стих 16 направляет внимание не на себя, а на Бога: «чтобы видели ваши добрые дела и прославляли Отца вашего Небесного».',
+          ua: 'Вірш 16 спрямовує увагу не на себе, а на Бога: «щоб бачили ваші добрі діла та прославляли Отця вашого Небесного».',
+          en: 'Verse 16 points all honor back to God: "...and glorify your Father in heaven."'
         }
       }
     ]
