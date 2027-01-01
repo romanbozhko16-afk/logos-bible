@@ -2,7 +2,7 @@
 // Network-first for app shell so updates propagate immediately, with offline fallback.
 // Stale-while-revalidate / cache-first for visited bolls.life Scripture chapters.
 
-const SHELL_CACHE = 'enarche-shell-v5';
+const SHELL_CACHE = 'enarche-shell-v6';
 const API_CACHE = 'logos-scripture-v3';
 
 const APP_SHELL = [

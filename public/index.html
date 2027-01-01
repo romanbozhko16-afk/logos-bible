@@ -372,9 +372,10 @@
           <button id="settings-btn" class="text-xs font-scripture px-1 py-0.5 opacity-60 hover:opacity-100 transition-opacity" style="color: var(--ink-muted);" aria-label="Settings">Aa</button>
           <div id="settings-popover" class="hidden absolute right-0 mt-3 w-60 p-4 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
             <div class="text-[11px] uppercase tracking-[0.12em] mb-2.5" style="color: var(--ink-muted);" data-i18n="themeLabel">Тема</div>
-            <div class="grid grid-cols-2 gap-1.5 mb-4">
+            <div class="grid grid-cols-3 gap-1.5 mb-4">
               <button data-set-theme="parchment" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #F3E8CE; color: #2A2218;" data-i18n="themeParchment">Бумага</button>
               <button data-set-theme="vespers" class="theme-opt py-1.5 rounded text-xs line-all" style="background: #1F1E1C; color: #D1C9BC;" data-i18n="themeVespers">Ночь</button>
+              <button data-set-theme="auto" class="theme-opt py-1.5 rounded text-xs line-all font-medium" style="background: linear-gradient(135deg, #F3E8CE 50%, #1F1E1C 50%); color: #8F6836;" data-i18n="themeAuto">Авто</button>
             </div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-[11px] uppercase tracking-[0.12em]" style="color: var(--ink-muted);" data-i18n="fontSizeLabel">Шрифт</span>
@@ -684,6 +685,7 @@ const UI = {
     themeParchment: 'Бумага',
     themeIvory: 'Белая',
     themeVespers: 'Ночь',
+    themeAuto: 'Авто',
     fontSizeLabel: 'Шрифт',
     greekModeLabel: 'Греческий оригинал',
     greekModeTap: 'По нажатию на стих',
@@ -812,6 +814,7 @@ const UI = {
     themeParchment: 'Папір',
     themeIvory: 'Біла',
     themeVespers: 'Ніч',
+    themeAuto: 'Авто',
     fontSizeLabel: 'Шрифт',
     greekModeLabel: 'Грецький оригінал',
     greekModeTap: 'По натисканню на вірш',
@@ -940,6 +943,7 @@ const UI = {
     themeParchment: 'Paper',
     themeIvory: 'White',
     themeVespers: 'Night',
+    themeAuto: 'Auto',
     fontSizeLabel: 'Font',
     greekModeLabel: 'Greek original',
     greekModeTap: 'On verse tap',
@@ -1108,7 +1112,7 @@ function loadState() {
     const p = JSON.parse(raw);
     const greekMode = p.greekMode === 'all' ? 'all' : 'off';
     const fallbackLang = (p.lang === 'en' || p.lang === 'ua' || p.lang === 'ru') ? p.lang : 'ru';
-    const fallbackTheme = (p.theme === 'vespers') ? 'vespers' : 'parchment';
+    const fallbackTheme = (p.theme === 'vespers' || p.theme === 'auto') ? p.theme : 'parchment';
     const fallbackFont = Number(p.fontSize || 19);
     const slots = DEFAULT_SLOTS.map((def, i) => {
       const saved = (Array.isArray(p.slots) && p.slots[i]) ? p.slots[i] : null;
@@ -1117,7 +1121,7 @@ function loadState() {
           ...def,
           ...saved,
           lang: (saved.lang === 'en' || saved.lang === 'ua' || saved.lang === 'ru') ? saved.lang : fallbackLang,
-          theme: (saved.theme === 'vespers' || saved.theme === 'parchment') ? saved.theme : fallbackTheme,
+          theme: (saved.theme === 'vespers' || saved.theme === 'parchment' || saved.theme === 'auto') ? saved.theme : fallbackTheme,
           fontSize: Number(saved.fontSize || fallbackFont),
           greekMode: saved.greekMode === 'all' ? 'all' : 'off',
           themeMode: Boolean(saved.themeMode),
@@ -1314,13 +1318,21 @@ async function loadChapter(book, chapter, verseNum = 1, keepView = false) {
 // ============================================================
 // RENDERING
 // ============================================================
+function resolveEffectiveTheme(pref) {
+  if (pref === 'auto') {
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'vespers' : 'parchment';
+  }
+  return pref === 'vespers' ? 'vespers' : 'parchment';
+}
+
 function applyThemeAndLangUI() {
-  document.getElementById('app-root').setAttribute('data-theme', state.theme);
+  const effectiveTheme = resolveEffectiveTheme(state.theme);
+  document.getElementById('app-root').setAttribute('data-theme', effectiveTheme);
   document.documentElement.lang = state.lang === 'ua' ? 'uk' : state.lang;
 
   const themeColors = { parchment: '#F3E8CE', vespers: '#1F1E1C' };
   const metaTheme = document.getElementById('meta-theme-color');
-  if (metaTheme) metaTheme.setAttribute('content', themeColors[state.theme] || '#F9F6F0');
+  if (metaTheme) metaTheme.setAttribute('content', themeColors[effectiveTheme] || '#F3E8CE');
 
   if (currentData) {
     document.getElementById('header-chapter-label').textContent = currentData.refShort[state.lang];
@@ -2449,7 +2461,7 @@ async function switchBibleSlot(idx) {
   const target = state.slots[idx] || DEFAULT_SLOTS[idx];
 
   state.lang = (target.lang === 'en' || target.lang === 'ua' || target.lang === 'ru') ? target.lang : 'ru';
-  state.theme = (target.theme === 'vespers') ? 'vespers' : 'parchment';
+  state.theme = (target.theme === 'vespers' || target.theme === 'auto') ? target.theme : 'parchment';
   state.fontSize = Number(target.fontSize || 19);
   state.book = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.book) : (target.book || 43);
   state.chapter = (target.readingMark && target.view !== 'library' && target.view !== 'journal') ? Number(target.readingMark.chapter) : (target.chapter || 1);
@@ -2626,6 +2638,14 @@ function initEvents() {
   document.querySelectorAll('[data-set-theme]').forEach(btn => {
     btn.addEventListener('click', () => { state.theme = btn.dataset.setTheme; saveState(); applyThemeAndLangUI(); renderBibleSlots(); });
   });
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSysTheme = () => {
+      if (state.theme === 'auto') { applyThemeAndLangUI(); renderBibleSlots(); }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSysTheme);
+    else if (mq.addListener) mq.addListener(onSysTheme);
+  }
 
   document.getElementById('font-dec-btn').addEventListener('click', () => {
     state.fontSize = Math.max(15, state.fontSize - 1); saveState(); applyThemeAndLangUI(); if (state.view === 'read') renderReader();
