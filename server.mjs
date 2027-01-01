@@ -269,14 +269,14 @@ function getChapterPayload(bookId, chapterNum) {
     const secondW = words[1];
     const plain = (cv && cv.plain) ? cv.plain : (kv && kv.plain) ? kv.plain : {
       ru: topW
-        ? `Если сказать проще, в прямом переводе с греческого стих звучит так: «${ru_lit}». Смысл держится на слове ${topW.gr} (${topW.tr_ru || topW.tr}): ${topW.ru}${secondW ? ` Рядом звучит ${secondW.gr} (${secondW.tr_ru || secondW.tr}): ${secondW.ru}` : ''}`
-        : `В современном прямом переводе с греческого эта мысль звучит так: «${ru_lit}». Сравни, как формулировки упрощают архаичные обороты классического текста.`,
+        ? `«${ru_lit}». Смысл держится на слове ${topW.gr} (${topW.tr_ru || topW.tr}): ${topW.ru}${secondW ? ` Рядом звучит ${secondW.gr} (${secondW.tr_ru || secondW.tr}): ${secondW.ru}` : ''}`
+        : `«${ru_lit}». Сравни, как формулировки упрощают архаичные обороты классического текста.`,
       ua: topW
-        ? `Простішими словами, у прямому перекладі з грецької цей вірш звучить так: «${ua_lit}». Головний акцент на слові ${topW.gr} (${topW.tr_ru || topW.tr}): ${topW.ua}${secondW ? ` Поруч звучить ${secondW.gr}: ${secondW.ua}` : ''}`
-        : `У прямому перекладі з грецької думка звучить так: «${ua_lit}». Порівняй формулювання з класичним перекладом Огієнка.`,
+        ? `«${ua_lit}». Головний акцент на слові ${topW.gr} (${topW.tr_ru || topW.tr}): ${topW.ua}${secondW ? ` Поруч звучить ${secondW.gr} (${secondW.tr_ru || secondW.tr}): ${secondW.ua}` : ''}`
+        : `«${ua_lit}». Порівняй формулювання з класичним перекладом Огієнка.`,
       en: topW
-        ? `In direct literal order from Greek: "${en_lit}" The verse centers on ${topW.gr} (${topW.tr}): ${topW.en}${secondW ? ` Paired with ${secondW.gr} (${topW.tr}): ${secondW.en}` : ''}`
-        : `Rendered directly from the Greek text: "${en_lit}" Notice how the literal wording sharpens the standard translation above.`
+        ? `"${en_lit}" The verse centers on ${topW.gr} (${topW.tr}): ${topW.en}${secondW ? ` Paired with ${secondW.gr} (${secondW.tr}): ${secondW.en}` : ''}`
+        : `"${en_lit}" Notice how the literal wording sharpens the standard translation above.`
     };
 
     const context = (cv && cv.context) ? cv.context : (kv && kv.context) ? kv.context : (extraCh && extraCh.intro) ? extraCh.intro : {
