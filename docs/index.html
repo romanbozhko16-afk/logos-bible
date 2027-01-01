@@ -277,7 +277,7 @@
               <path d="M4 7H20M4 12H20M4 17H20"/>
             </svg>
           </button>
-          <div id="mob-menu-popover" class="hidden absolute left-0 mt-3 w-48 py-2 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
+          <div id="mob-menu-popover" class="hidden absolute left-0 mt-3 w-56 py-2 rounded-md line-all z-50" style="background: var(--bg-surface); box-shadow: 0 12px 32px rgba(0,0,0,0.12);">
             <button data-nav="read" class="mob-nav-btn w-full text-left px-4 py-2.5 text-sm flex items-center justify-between hover:opacity-75 transition-opacity">
               <span data-i18n="navRead">Чтение</span>
             </button>
@@ -292,6 +292,10 @@
               <span data-i18n="navInstall">Установить</span>
               <span class="text-xs opacity-75">↓</span>
             </button>
+            <a id="mob-kickstarter-link" href="https://www.kickstarter.com/projects/romanbozhko/enarche-plain-bible-greek-original-and-simple-study" target="_blank" rel="noopener noreferrer" class="w-full text-left px-4 py-2.5 mt-1 pt-2.5 line-t text-xs font-medium flex items-center justify-between hover:opacity-75 transition-opacity no-underline" style="color: var(--chapter-nav-green);">
+              <span data-i18n="navKickstarter">Kickstarter · App Store</span>
+              <span class="text-xs opacity-80">↗</span>
+            </a>
           </div>
         </div>
 
@@ -603,6 +607,11 @@
       <p class="text-[11px] text-center mt-3 mb-0 leading-snug" style="color: var(--ink-muted);" data-i18n="donateFootnote">
         Без подписок и автосписаний. Открывается навсегда.
       </p>
+      <div class="mt-3 pt-3 line-t text-center">
+        <a href="https://www.kickstarter.com/projects/romanbozhko/enarche-plain-bible-greek-original-and-simple-study" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium hover:opacity-75 transition-opacity underline underline-offset-2" style="color: var(--accent);" data-i18n="donateKickstarterLink">
+          Поддержать выход в App Store и Google Play на Kickstarter ↗
+        </a>
+      </div>
     </div>
   </div>
 
@@ -766,6 +775,8 @@ const UI = {
     donateCustom: 'Своя',
     donateConfirm: 'Поддержать и открыть Bible 3',
     donateFootnote: 'Без подписок и автосписаний. Открывается навсегда.',
+    navKickstarter: 'Поддержать на Kickstarter',
+    donateKickstarterLink: 'Помочь выходу в App Store и Google Play на Kickstarter ↗',
     donateThanks: 'Спасибо за поддержку! Bible 3 открыта.',
     donateUnlockFree: 'Открыть бесплатно',
     donateFreeThanks: 'Bible 3 открыта бесплатно.',
@@ -892,6 +903,8 @@ const UI = {
     donateCustom: 'Своя',
     donateConfirm: 'Підтримати і відкрити Bible 3',
     donateFootnote: 'Без підписок і автосписань. Відкривається назавжди.',
+    navKickstarter: 'Підтримати на Kickstarter',
+    donateKickstarterLink: 'Допомогти виходу в App Store і Google Play на Kickstarter ↗',
     donateThanks: 'Дякуємо за підтримку! Bible 3 відкрито.',
     donateUnlockFree: 'Відкрити безкоштовно',
     donateFreeThanks: 'Bible 3 відкрито безкоштовно.',
@@ -1018,6 +1031,8 @@ const UI = {
     donateCustom: 'Custom',
     donateConfirm: 'Support & unlock Bible 3',
     donateFootnote: 'No subscriptions or recurring charges. Unlocked forever.',
+    navKickstarter: 'Back on Kickstarter',
+    donateKickstarterLink: 'Help launch on App Store & Google Play via Kickstarter ↗',
     donateThanks: 'Thank you for your support! Bible 3 is now open.',
     donateUnlockFree: 'Unlock for free',
     donateFreeThanks: 'Bible 3 is now unlocked for free.',
